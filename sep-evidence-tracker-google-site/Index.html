@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEP Evidence Upload Tracker 2026</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5d6877;--line:#dde2e9;--accent:#1f4e8c;--ok:#1b7f4b;--okbg:#e6f5ec;--warn:#b45309;--n:#7a3e9d;--r:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--accent);color:#fff;padding:16px 16px 14px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 10px;font-size:13px;opacity:.9}
+.bar{height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:#7ee2a8;width:0;transition:width .3s}
+.bartxt{font-size:13px;margin-top:6px}
+main{max-width:900px;margin:0 auto;padding:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.l{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+select,input[type=search],input[type=text],input[type=url]{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+input[type=search]{flex:1;min-width:140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.team{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;text-align:left;font:inherit;cursor:pointer}
+.team.on{outline:2px solid var(--accent)}
+.team b{display:block;font-size:13px}
+.team span{font-size:12px;color:var(--mute)}
+.mini{height:5px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden}
+.mini>i{display:block;height:100%;background:var(--ok)}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px}
+.item.done{background:var(--okbg);border-left-color:var(--ok)}
+.item.N{border-left-color:var(--n)}.item.R{border-left-color:var(--r)}.item.done{border-left-color:var(--ok)}
+.tick{flex:none;width:30px;height:30px;accent-color:var(--ok);cursor:pointer;margin-top:2px}
+.body{flex:1;min-width:0}
+.title{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0;font-size:12px}
+.b{border-radius:5px;padding:1px 7px;background:#eef1f5;color:var(--mute)}
+.b.N{background:#f1e6f7;color:var(--n)}.b.R{background:#d9f1ee;color:var(--r)}
+.art{font-size:14px;margin:4px 0}
+.art b{font-weight:600}
+details{font-size:13px;color:var(--mute);margin-top:4px}
+details p{margin:4px 0}
+.by{font-size:12px;color:var(--ok);margin-top:4px}
+.note{width:100%;margin-top:6px;font-size:13px}
+.empty,.msg{text-align:center;color:var(--mute);padding:24px 8px}
+.msg.err{color:var(--warn)}
+.fold{font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fold a{color:var(--accent)}
+button.sm{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+
+[hidden]{display:none!important}
+.files{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.files li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:3px 0;border-top:1px solid #e4e8ee}
+.files a{color:var(--accent);word-break:break-all}
+.files .by{margin:0;color:var(--mute)}
+.panel2{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px;background:#fafbfc;font-size:13px}
+.panel2 label{display:block;margin:6px 0}
+.panel2 input[type=text],.panel2 input[type=url]{width:100%}
+.btn{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent)}
+.btn:disabled{opacity:.5}
+.ok{display:inline-block;background:var(--ok);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;flex:none;margin-top:2px}
+.todo{display:inline-block;border:2px solid var(--line);border-radius:50%;width:22px;height:22px;flex:none;margin-top:2px}
+.item.S1{border-left-color:#7a3e9d}.item.S2{border-left-color:#1f4e8c}.item.S3{border-left-color:#b45309}.item.done{border-left-color:var(--ok)}
+.b.S1{background:#f1e6f7;color:#7a3e9d}.b.S2{background:#dde9f7;color:#1f4e8c}.b.S3{background:#fdeccf;color:#b45309}
+.msgline{margin-top:6px;font-size:13px}.msgline.err{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <h1>SEP Evidence Upload Tracker 2026</h1>
+  <p>Upload evidence for each item. It is saved to your team's Drive folder and the record updates automatically. <span id="who"></span></p>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="bartxt" id="bartxt">Loading…</div>
+</header>
+<main>
+  <div id="status" class="msg" hidden></div>
+  <div class="panel">
+    <label class="l">Your team</label>
+    <div class="teams" id="teams"></div>
+    <div class="fold" id="fold" style="margin-top:8px"></div>
+  </div>
+  <div class="panel">
+    <div class="row" style="margin-bottom:8px">
+      <div class="chips" id="setChips"></div>
+      <div class="chips" id="statusChips"></div>
+    </div>
+    <div class="row">
+      <select id="year" aria-label="Year"><option value="all">All years</option><option>Year 11</option><option>Year 12</option></select>
+      <input type="search" id="q" placeholder="Search course, task or artefact">
+    </div>
+  </div>
+  <div id="list"></div>
+  <p class="msg" style="font-size:12px">Student names can stay; remove parents' and carers' details (for example from student plans). PDF is best. Files up to 15 MB can be uploaded; for larger files add a link instead.</p>
+</main>
+<script>
+(function(){
+var MAX=15*1024*1024;
+var items=[], state={}, folders={}, me='', busy=0, open={}, msgs={};
+var F={set:'all',team:'all',status:'all',year:'all',q:''};
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function showStatus(t,err){var s=$('status');s.hidden=!t;s.textContent=t||'';s.className='msg'+(err?' err':'')}
+function api(fn,args){return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,args||[])})}
+function errText(e){return (e&&e.message)?String(e.message).replace(/^Error:\s*/,''):'Please try again.'}
+function fk(t){return t.replace(/[^A-Za-z0-9]/g,'_')}
+function setClass(s){var m=/^([123])\s/.exec(s||'');return m?'S'+m[1]:s==='Numeracy'?'N':s==='Reading'?'R':'O'}
+
+F.team=store('sep-team')||'all';
+
+api('getItems').then(function(d){items=d;render();return load()}).catch(function(e){showStatus('Could not load the evidence list. '+errText(e),true)});
+setInterval(function(){var a=document.activeElement;if(busy||Object.keys(open).length||(a&&a.tagName==='INPUT'&&a.type!=='checkbox'))return;load()},30000);
+
+function load(){
+  return api('getState').then(function(s){
+    state=s.items||{};folders=s.folders||{};me=s.me||'';
+    $('who').textContent=me?'Signed in as '+me+'.':'';
+    showStatus(me?'':'Your Google account could not be identified, so uploads are switched off. Open this page while signed in with your school Google account.',!me);
+    render();
+  }).catch(function(e){showStatus('Could not reach the record. '+errText(e),true)});
+}
+function files(id){return state[id]||[]}
+function isDone(id){return files(id).length>0}
+function teams(){var o=[],s={};items.forEach(function(i){if(!s[i.team]){s[i.team]=1;o.push(i.team)}});o.sort(function(a,b){return a==='Whole school'?1:b==='Whole school'?-1:a.localeCompare(b)});return o}
+function sets(){var o=[];items.forEach(function(i){if(o.indexOf(i.set)<0)o.push(i.set)});return o}
+function vis(i){
+  if(F.set!=='all'&&i.set!==F.set)return false;
+  if(F.team!=='all'&&i.team!==F.team)return false;
+  if(F.year!=='all'&&i.year&&i.year!==F.year)return false;
+  if(F.status==='todo'&&isDone(i.id))return false;
+  if(F.status==='done'&&!isDone(i.id))return false;
+  if(F.q){var h=(i.title+' '+i.task+' '+i.artefact+' '+i.demand+' '+i.team).toLowerCase();if(h.indexOf(F.q.toLowerCase())<0)return false}
+  return true;
+}
+function render(){
+  var d=items.filter(function(i){return isDone(i.id)}).length;
+  $('bar').style.width=(items.length?d/items.length*100:0)+'%';
+  $('bartxt').textContent=items.length?d+' of '+items.length+' items have evidence ('+Math.round(d/items.length*100)+'%)':'Loading…';
+  var tw=$('teams');tw.textContent='';
+  var all=el('button','team'+(F.team==='all'?' on':''));all.appendChild(el('b',null,'All teams'));all.appendChild(el('span',null,d+' / '+items.length));
+  all.onclick=function(){setTeam('all')};tw.appendChild(all);
+  teams().forEach(function(t){
+    var its=items.filter(function(i){return i.team===t&&(F.set==='all'||i.set===F.set)});
+    var dn=its.filter(function(i){return isDone(i.id)}).length;
+    var b=el('button','team'+(F.team===t?' on':''));b.appendChild(el('b',null,t));b.appendChild(el('span',null,dn+' / '+its.length));
+    var m=el('div','mini'),f=el('i');f.style.width=(its.length?dn/its.length*100:0)+'%';m.appendChild(f);b.appendChild(m);
+    b.onclick=function(){setTeam(t)};tw.appendChild(b);
+  });
+  var fo=$('fold');fo.textContent='';
+  if(F.team!=='all'){
+    fo.appendChild(el('span',null,F.team+' folder: '));
+    var u=folders[fk(F.team)];
+    if(u&&/^https:\/\//.test(u)){var a=el('a',null,'Open team folder');a.href=u;a.target='_blank';a.rel='noopener';fo.appendChild(a)}
+    else fo.appendChild(el('span',null,'not set up yet'));
+  }
+  var sc=[['all','All']].concat(sets().map(function(s){return [s,s]}));
+  chips('setChips',sc,'set');
+  chips('statusChips',[['all','All'],['todo','Needs evidence'],['done','Has evidence']],'status');
+  $('year').value=F.year;$('year').hidden=!items.some(function(i){return i.year});
+  var L=$('list');L.textContent='';
+  var shown=items.filter(vis);
+  if(!shown.length){L.appendChild(el('div','empty',items.length?'Nothing matches these filters.':'Loading…'));return}
+  shown.forEach(function(i){L.appendChild(card(i))});
+}
+function chips(id,opts,key){var w=$(id);w.textContent='';opts.forEach(function(o){var c=el('button','chip'+(F[key]===o[0]?' on':''),o[1]);c.onclick=function(){F[key]=o[0];render()};w.appendChild(c)})}
+function setTeam(t){F.team=t;store('sep-team',t);render()}
+
+function setMsg(id,t,err){
+  msgs[id]={t:t,err:!!err};
+  var n=document.querySelector('[data-msg="'+id+'"]');if(n){n.textContent=t||'';n.className='msgline'+(err?' err':'')}
+}
+function card(i){
+  var fl=files(i.id),done=fl.length>0;
+  var c=el('div','item '+setClass(i.set)+(done?' done':''));
+  c.appendChild(el('span',done?'ok':'todo',done?'✓':''));
+  var b=el('div','body');
+  b.appendChild(el('div','title',i.title));
+  var m=el('div','meta');
+  m.appendChild(el('span','b '+setClass(i.set),i.set));
+  m.appendChild(el('span','b',i.team));
+  if(i.year)m.appendChild(el('span','b',i.year));
+  if(i.etype)m.appendChild(el('span','b',i.etype));
+  if(i.due)m.appendChild(el('span','b','Due: '+i.due));
+  b.appendChild(m);
+  var a=el('div','art');a.appendChild(el('b',null,'Upload: '));a.appendChild(document.createTextNode(i.artefact));b.appendChild(a);
+  if(i.task){var tk=el('div','art');tk.appendChild(el('b',null,'Task: '));tk.appendChild(document.createTextNode(i.task));b.appendChild(tk)}
+  var dt=el('details');dt.appendChild(el('summary',null,'Why it matters'));
+  if(i.demand)dt.appendChild(el('p',null,i.demand));
+  if(i.why)dt.appendChild(el('p',null,i.why));
+  if(i.ht)dt.appendChild(el('p',null,'Owner: '+i.ht));
+  b.appendChild(dt);
+  if(fl.length){
+    var ul=el('ul','files');
+    fl.forEach(function(f){
+      var li=el('li');
+      if(f.url){var l=el('a',null,f.name);l.href=f.url;l.target='_blank';l.rel='noopener';li.appendChild(l)}else li.appendChild(el('span',null,f.name));
+      var when=f.at?new Date(f.at).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}):'';
+      li.appendChild(el('span','by',(f.link?'link · ':'')+f.by+(when?' · '+when:'')));
+      if(me&&f.by.toLowerCase()===me.toLowerCase())li.appendChild(removeBtn(i,f));
+      ul.appendChild(li);
+    });
+    b.appendChild(ul);
+  }
+  if(me){
+    var tog=el('button','btn'+(open[i.id]?' alt':' alt'),open[i.id]?'Close':(fl.length?'Add more evidence':'Upload evidence'));
+    tog.style.marginTop='8px';
+    tog.onclick=function(){if(open[i.id])delete open[i.id];else open[i.id]=1;render()};
+    b.appendChild(tog);
+    if(open[i.id])b.appendChild(panel(i));
+  }
+  c.appendChild(b);return c;
+}
+function removeBtn(i,f){
+  var bt=el('button','sm','Remove');var armed=false;
+  bt.onclick=function(){
+    if(!armed){armed=true;bt.textContent='Tap again to remove';return}
+    bt.disabled=true;busy++;
+    api('removeFile',[f.uid]).then(function(r){state[i.id]=r}).catch(function(e){showStatus('Could not remove it. '+errText(e),true)}).then(function(){busy--;render()});
+  };
+  return bt;
+}
+var WHAT={'01':'Scope and sequence','02':'Teaching program','03':'Assessment schedule','04':'HSC RAP 2025 and goals','05':'HSC results 2026','06':'ERICA presentation'};
+function slug(s,max){s=String(s||'').replace(/&/g,' and ').replace(/[^A-Za-z0-9 \-]+/g,' ').replace(/[\s\-]+/g,'-').replace(/^-+|-+$/g,'');return s.slice(0,max).replace(/-+$/,'')}
+function nameFor(i,what,course,year,fname){
+  var m=/\.([A-Za-z0-9]{1,6})$/.exec(fname||'');var ext=m?'.'+m[1].toLowerCase():'';
+  return [slug(i.team,40),i.no||'07',slug(what,60),slug(course,60),slug(year,10)].filter(function(p){return p}).join('_')+ext;
+}
+function panel(i){
+  var p=el('div','panel2');
+  var fi=el('input');fi.type='file';p.appendChild(fi);
+  function field(lbl,ph,val,max){var l=el('label',null,lbl);var inp=el('input');inp.type='text';inp.placeholder=ph;inp.value=val||'';inp.maxLength=max;l.appendChild(inp);p.appendChild(l);return inp}
+  var iw=field('What it is','e.g. Assessment schedule',WHAT[i.no]||'',60);
+  var ic=field('Course (optional)','e.g. Y12 Modern History','',60);
+  var iy=field('Year','e.g. 2026','2026',10);
+  var pv=el('div',null,'');pv.style.cssText='margin:6px 0;color:#5d6877;word-break:break-all';p.appendChild(pv);
+  function upd(){var f=fi.files&&fi.files[0];pv.textContent='Saved as: '+nameFor(i,iw.value,ic.value,iy.value,f?f.name:'file.pdf')}
+  [fi,iw,ic,iy].forEach(function(x){x.oninput=upd;x.onchange=upd});upd();
+  var lb=el('label');var cb=el('input');cb.type='checkbox';lb.appendChild(cb);lb.appendChild(document.createTextNode(" I confirm parents' and carers' details have been removed."));p.appendChild(lb);
+  var up=el('button','btn','Upload');p.appendChild(up);
+  p.appendChild(el('div',null,'')).style.height='8px';
+  p.appendChild(el('div',null,'Or add a link to evidence stored elsewhere (https only):'));
+  var lu=el('input');lu.type='url';lu.placeholder='https://…';lu.style.marginTop='4px';p.appendChild(lu);
+  var ln=el('input');ln.type='text';ln.placeholder='Short description (optional)';ln.maxLength=100;ln.style.marginTop='4px';p.appendChild(ln);
+  var al=el('button','btn alt','Add link');al.style.marginTop='6px';p.appendChild(al);
+  var ms=el('div','msgline');ms.setAttribute('data-msg',i.id);if(msgs[i.id]){ms.textContent=msgs[i.id].t;if(msgs[i.id].err)ms.className+=' err'}p.appendChild(ms);
+
+  up.onclick=function(){
+    var f=fi.files&&fi.files[0];
+    if(!f){setMsg(i.id,'Choose a file first.',true);return}
+    if(!slug(iw.value,60)){setMsg(i.id,'Say what the file is, for example "Assessment schedule".',true);return}
+    if(!cb.checked){setMsg(i.id,"Please confirm parents' and carers' details have been removed.",true);return}
+    if(f.size>MAX){setMsg(i.id,f.name+' is over 15 MB. Add a link to it instead.',true);return}
+    busy++;up.disabled=true;al.disabled=true;setMsg(i.id,'Uploading '+f.name+'…');
+    readB64(f).then(function(b){return api('uploadFile',[i.id,f.name,f.type||'application/octet-stream',b,true,iw.value,ic.value,iy.value])})
+      .then(function(r){state[i.id]=r;setMsg(i.id,'');delete open[i.id];busy--;render()})
+      .catch(function(e){busy--;up.disabled=false;al.disabled=false;setMsg(i.id,errText(e),true)});
+  };
+  al.onclick=function(){
+    var u=lu.value.trim();
+    if(!/^https:\/\//.test(u)){setMsg(i.id,'Enter a link that starts with https://',true);return}
+    if(!cb.checked){setMsg(i.id,"Please confirm parents' and carers' details have been removed.",true);return}
+    busy++;up.disabled=true;al.disabled=true;setMsg(i.id,'Saving link…');
+    api('addLink',[i.id,u,ln.value,true]).then(function(r){state[i.id]=r;setMsg(i.id,'');delete open[i.id];busy--;render()}).catch(function(e){busy--;up.disabled=false;al.disabled=false;setMsg(i.id,errText(e),true)});
+  };
+  return p;
+}
+function readB64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result);ok(s.slice(s.indexOf(',')+1))};r.onerror=function(){no(new Error('Could not read '+f.name))};r.readAsDataURL(f)})}
+$('q').oninput=function(){F.q=this.value;render()};
+$('year').onchange=function(){F.year=this.value;render()};
+})();
+</script>
+</body>
+</html>
