@@ -57,11 +57,47 @@ function onOpen() {
     .addToUi();
 }
 
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('SEP Evidence Upload Tracker 2026')
+/**
+ * Serves the upload tracker (default) or the live progress widget:
+ *   .../exec                              upload tracker
+ *   .../exec?team=HSIE                    upload tracker with that team selected
+ *   .../exec?view=progress&team=HSIE      live progress for one team (embed on that team's page)
+ *   .../exec?view=progress                live progress for every team (embed on Home)
+ */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var team = String(p.team || '').replace(/[<>"'`\\]/g, '').slice(0, 60);
+  var t = HtmlService.createTemplateFromFile(p.view === 'progress' ? 'Progress' : 'Index');
+  t.params = JSON.stringify({ team: team }).replace(/</g, '\\u003c');
+  return t.evaluate()
+    .setTitle(p.view === 'progress' ? 'SEP evidence progress' : 'SEP Evidence Upload Tracker 2026')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); // lets the Google Site embed it
+}
+
+/**
+ * Live progress for the Site. Returns every team's counts and, when `team` matches one, that team's items.
+ * Contains no names or email addresses.
+ */
+function getProgress(team) {
+  var ss = sheet_();
+  var items = readItems_(ss), has = {};
+  readFiles_(ss).forEach(function (f) { has[f.item] = (has[f.item] || 0) + 1; });
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, ''); }
+  var order = [], by = {}, want = norm(team), mine = null;
+  items.forEach(function (i) {
+    var t = by[i.team];
+    if (!t) { t = by[i.team] = { name: i.team, done: 0, total: 0, coreDone: 0, coreTotal: 0, items: [] }; order.push(i.team); }
+    var done = !!has[i.id], core = String(i.etype).toLowerCase() === 'core';
+    t.total++; if (done) t.done++;
+    if (core) { t.coreTotal++; if (done) t.coreDone++; }
+    t.items.push({ id: i.id, title: i.title, artefact: i.artefact, due: i.due, core: core, done: done, count: has[i.id] || 0 });
+  });
+  var teams = order.map(function (n) { var t = by[n]; return { name: t.name, done: t.done, total: t.total, coreDone: t.coreDone, coreTotal: t.coreTotal }; });
+  if (want) order.forEach(function (n) { if (norm(n) === want) mine = by[n]; });
+  var all = teams.reduce(function (a, t) { a.done += t.done; a.total += t.total; return a; }, { done: 0, total: 0 });
+  teams.sort(function (a, b) { return a.name === 'Whole school' ? 1 : b.name === 'Whole school' ? -1 : a.name.localeCompare(b.name); });
+  return { updated: new Date().toISOString(), url: ScriptApp.getService().getUrl(), overall: all, teams: teams, team: mine };
 }
 
 /* ---------- Setup ---------- */
@@ -241,10 +277,23 @@ function uploadFile(itemId, name, mime, fileB64, deidentified, what, course, yea
   if (!bytes.length) throw new Error('The file is empty.');
   if (bytes.length > MAX_BYTES) throw new Error('Files over 15 MB cannot be uploaded here. Add a link to the file instead.');
 
+  // Only PDFs are stored. Other common types are converted first.
+  var m = /\.([A-Za-z0-9]{1,6})$/.exec(name), ext = m ? m[1].toLowerCase() : '', convertedFrom = '';
+  if (ext === 'pdf') {
+    if (!isPdf_(bytes)) throw new Error('That file is not a valid PDF. Please save or export it as a PDF and try again.');
+  } else if (CONVERT[ext]) {
+    bytes = convertToPdf_(bytes, ext, name);
+    if (bytes.length > MAX_BYTES) throw new Error('The converted PDF is over 15 MB. Please compress it, or add a link instead.');
+    convertedFrom = ext;
+    name = name.replace(/\.[^.]+$/, '') + '.pdf';
+  } else {
+    throw new Error('Only PDF files can be uploaded. Word, PowerPoint, Excel and image (JPG, PNG) files are converted automatically; for anything else, please save it as a PDF first.');
+  }
+
   var root = folderFor_(ss, item.team);
   var folder = subfolderFor_(root, item.no);
   var finalName = uniqueName_(folder, buildFileName_(item, what, course, year, name));
-  var file = folder.createFile(Utilities.newBlob(bytes, clean_(mime, 100) || 'application/octet-stream', finalName));
+  var file = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', finalName));
   var uid = Utilities.getUuid();
   var now = new Date();
 
@@ -253,9 +302,64 @@ function uploadFile(itemId, name, mime, fileB64, deidentified, what, course, yea
   try {
     ss.getSheetByName(SH.FILES).appendRow([uid, item.id, item.team, finalName, file.getUrl(), file.getId(), who, now, Math.round(bytes.length / 1024), '']);
     refreshTick_(ss, item.id);
-    log_(ss, now, who, item.id, 'uploaded', finalName);
+    log_(ss, now, who, item.id, convertedFrom ? 'uploaded (converted from .' + convertedFrom + ')' : 'uploaded', finalName);
   } finally { lock.releaseLock(); }
   return itemState_(ss, item.id);
+}
+
+/* ---------- PDF only: check and convert ---------- */
+var CONVERT = {
+  doc: 'document', docx: 'document', rtf: 'document', odt: 'document', txt: 'document',
+  ppt: 'presentation', pptx: 'presentation', odp: 'presentation',
+  xls: 'spreadsheet', xlsx: 'spreadsheet', ods: 'spreadsheet', csv: 'spreadsheet',
+  jpg: 'image', jpeg: 'image', png: 'image', gif: 'image'
+};
+var GOOGLE_TYPE = { document: 'application/vnd.google-apps.document', presentation: 'application/vnd.google-apps.presentation', spreadsheet: 'application/vnd.google-apps.spreadsheet' };
+var SOURCE_MIME = {
+  doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', rtf: 'application/rtf',
+  odt: 'application/vnd.oasis.opendocument.text', txt: 'text/plain',
+  ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', odp: 'application/vnd.oasis.opendocument.presentation',
+  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ods: 'application/vnd.oasis.opendocument.spreadsheet', csv: 'text/csv',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif'
+};
+
+function isPdf_(bytes) {
+  return Utilities.newBlob(bytes.slice(0, 1024)).getDataAsString('ISO-8859-1').indexOf('%PDF-') >= 0;
+}
+
+/** Converts Word, PowerPoint, Excel and image files to PDF bytes. Temporary Drive files are trashed afterwards. */
+function convertToPdf_(bytes, ext, name) {
+  var kind = CONVERT[ext], blob = Utilities.newBlob(bytes, SOURCE_MIME[ext], name), tmpId = null;
+  try {
+    if (kind === 'image') {
+      var doc = DocumentApp.create('tmp-convert-' + Utilities.getUuid());
+      tmpId = doc.getId();
+      var body = doc.getBody();
+      body.setMarginTop(36).setMarginBottom(36).setMarginLeft(36).setMarginRight(36);
+      var img = body.appendImage(blob);
+      var w = img.getWidth(), h = img.getHeight(), k = Math.min(1, 540 / w, 700 / h);
+      img.setWidth(Math.round(w * k)).setHeight(Math.round(h * k));
+      doc.saveAndClose();
+    } else {
+      if (typeof Drive === 'undefined') throw new Error('NODRIVE');
+      var made = Drive.Files.create({ name: 'tmp-convert-' + Utilities.getUuid(), mimeType: GOOGLE_TYPE[kind] }, blob);
+      tmpId = made.id;
+    }
+    return DriveApp.getFileById(tmpId).getAs('application/pdf').getBytes();
+  } catch (e) {
+    if (String(e.message) === 'NODRIVE') throw new Error('Converting Word, PowerPoint and Excel files is not switched on yet. Please save the file as a PDF and upload that, or ask the site owner to enable it.');
+    throw new Error('Could not convert ' + name + ' to a PDF. Please save it as a PDF yourself and upload that.');
+  } finally {
+    if (tmpId) { try { DriveApp.getFileById(tmpId).setTrashed(true); } catch (e2) {} }
+  }
+}
+
+/** Run once from the editor: asks for the permissions conversion needs and proves it works. */
+function testConversion() {
+  var out = convertToPdf_(Utilities.newBlob('Conversion test').getBytes(), 'txt', 'test.txt');
+  Logger.log(isPdf_(out) ? 'OK: text converted to a PDF (' + out.length + ' bytes).' : 'Conversion returned something that is not a PDF.');
+  var png = Utilities.base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+  Logger.log(isPdf_(convertToPdf_(png, 'png', 'test.png')) ? 'OK: image converted to a PDF.' : 'Image conversion failed.');
 }
 
 /** Faculty_NN_What-it-is_Course_Year.ext (empty parts are left out). */

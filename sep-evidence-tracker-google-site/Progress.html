@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEP evidence progress</title>
+<style>
+:root{--card:#fff;--ink:#1c2430;--mute:#5d6877;--line:#dde2e9;--accent:#1f4e8c;--ok:#1b7f4b;--okbg:#e6f5ec;--warn:#b45309;--warnbg:#fdeccf}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ring{position:relative;flex:none;width:104px;height:104px}
+.ring svg{transform:rotate(-90deg)}
+.ring .bg{stroke:#e9edf3}
+.ring .fg{stroke:var(--accent);transition:stroke-dashoffset .6s ease,stroke .3s}
+.ring.full .fg{stroke:var(--ok)}
+.pct{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700}
+.ring.full .pct{color:var(--ok)}
+.hd{flex:1;min-width:0}
+.hd h1{margin:0;font-size:19px}
+.big{font-size:15px;margin:2px 0}
+.sub{font-size:13px;color:var(--mute)}
+.live{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-top:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 1.8s ease-in-out infinite}
+.live.bad .dot{background:var(--warn);animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(27,127,75,.5)}50%{box-shadow:0 0 0 6px rgba(27,127,75,0)}}
+.btn{display:inline-block;margin-top:8px;font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}
+h2{font-size:14px;margin:16px 2px 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.it{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.it .st{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.it.done{background:var(--okbg);border-color:#bfe3cd}
+.it.done .st{background:var(--ok);border-color:var(--ok);color:#fff}
+.it .t{font-weight:600;font-size:14px}
+.it .a{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.chip{font-size:11px;border-radius:5px;padding:1px 7px;background:#eef1f5;color:var(--mute)}
+.chip.core{background:#dde9f7;color:var(--accent)}
+.chip.due{background:var(--warnbg);color:var(--warn)}
+.donebox{background:var(--okbg);border:1px solid #bfe3cd;color:#14532d;border-radius:12px;padding:14px;text-align:center;margin-top:12px;font-weight:600}
+details>summary{cursor:pointer;font-size:14px;margin:14px 2px 6px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px;text-decoration:none;color:inherit}
+.row b{flex:none;width:170px;font-size:14px}
+.bar{flex:1;height:10px;background:#e9edf3;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .6s}
+.row.full .bar i{background:var(--ok)}
+.row span{flex:none;width:58px;text-align:right;font-size:13px;color:var(--mute)}
+.msg{text-align:center;color:var(--mute);padding:24px}
+@media(max-width:520px){.top{flex-direction:column;text-align:center}.row b{width:110px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">Loading progress…</div></div>
+<script>var PARAMS=<?!= params ?>;</script>
+<script>
+(function(){
+var want=(typeof PARAMS!=='undefined'&&PARAMS.team)||'';
+var app=document.getElementById('app');
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function api(fn,a){return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a||[])})}
+function svg(inner,s){var e=document.createElement('span');e.style.cssText='display:inline-flex;line-height:0';e.innerHTML='<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';return e}
+function tick(){return svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',13)}
+function ring(done,total){
+  var pct=total?Math.round(done/total*100):0,C=2*Math.PI*44;
+  var w=el('div','ring'+(total&&done===total?' full':''));
+  w.innerHTML='<svg width="104" height="104" viewBox="0 0 104 104"><circle class="bg" cx="52" cy="52" r="44" fill="none" stroke-width="10"/><circle class="fg" cx="52" cy="52" r="44" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'"/></svg>';
+  w.appendChild(el('div','pct',pct+'%'));return w;
+}
+function liveRow(d,bad){
+  var l=el('div','live'+(bad?' bad':''));l.appendChild(el('span','dot'));
+  var t=d&&d.updated?new Date(d.updated).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}):'';
+  l.appendChild(document.createTextNode(bad?'Reconnecting…':'Live · updated '+t));return l;
+}
+function appLink(d,team,txt){
+  var a=el('a','btn',txt);a.href=d.url+(team?'?team='+encodeURIComponent(team):'');a.target='_blank';a.rel='noopener';return a;
+}
+function teamView(d){
+  var t=d.team;app.textContent='';
+  var top=el('div','top');top.appendChild(ring(t.done,t.total));
+  var h=el('div','hd');h.appendChild(el('h1',null,t.name+' evidence'));
+  h.appendChild(el('div','big',t.done+' of '+t.total+' items collected'));
+  if(t.coreTotal)h.appendChild(el('div','sub','Core evidence: '+t.coreDone+' of '+t.coreTotal));
+  h.appendChild(liveRow(d));h.appendChild(appLink(d,t.name,t.done===t.total?'Add more evidence':'Upload evidence'));
+  top.appendChild(h);app.appendChild(top);
+  var todo=t.items.filter(function(i){return !i.done}),dn=t.items.filter(function(i){return i.done});
+  function byDue(a,b){return String(a.due).localeCompare(String(b.due))||a.title.localeCompare(b.title)}
+  function item(i){
+    var r=el('div','it'+(i.done?' done':''));var s=el('span','st');if(i.done)s.appendChild(tick());r.appendChild(s);
+    var b=el('div');b.appendChild(el('div','t',i.title));b.appendChild(el('div','a',i.artefact));
+    var c=el('div','chips');if(i.core)c.appendChild(el('span','chip core','Core'));
+    if(i.due)c.appendChild(el('span','chip'+(i.done?'':' due'),'Due: '+i.due));
+    if(i.done)c.appendChild(el('span','chip',i.count+(i.count===1?' file':' files')));
+    b.appendChild(c);r.appendChild(b);return r;
+  }
+  if(todo.length){app.appendChild(el('h2',null,'Still to collect ('+todo.length+')'));todo.sort(byDue).forEach(function(i){app.appendChild(item(i))})}
+  else app.appendChild(el('div','donebox','All evidence collected. Thank you!'));
+  if(dn.length){var dt=el('details');if(!todo.length)dt.open=true;dt.appendChild(el('summary',null,'Collected ('+dn.length+')'));dn.sort(byDue).forEach(function(i){dt.appendChild(item(i))});app.appendChild(dt)}
+}
+function allView(d){
+  app.textContent='';
+  var top=el('div','top');top.appendChild(ring(d.overall.done,d.overall.total));
+  var h=el('div','hd');h.appendChild(el('h1',null,'Evidence collection progress'));
+  h.appendChild(el('div','big',d.overall.done+' of '+d.overall.total+' items collected across '+d.teams.length+' faculties and teams'));
+  h.appendChild(liveRow(d));h.appendChild(appLink(d,'','Open the upload tracker'));top.appendChild(h);app.appendChild(top);
+  app.appendChild(el('h2',null,'By faculty and team'));
+  d.teams.forEach(function(t){
+    var r=el('a','row'+(t.total&&t.done===t.total?' full':''));r.href=d.url+'?team='+encodeURIComponent(t.name);r.target='_blank';r.rel='noopener';
+    r.appendChild(el('b',null,t.name));var b=el('div','bar'),i=el('i');i.style.width=(t.total?t.done/t.total*100:0)+'%';b.appendChild(i);r.appendChild(b);
+    r.appendChild(el('span',null,t.done+' / '+t.total));app.appendChild(r);
+  });
+}
+var last=null;
+function refresh(){
+  return api('getProgress',[want]).then(function(d){
+    last=d;
+    if(want&&!d.team){app.textContent='';app.appendChild(el('div','msg','No team called "'+want+'" was found.'));return}
+    if(want)teamView(d);else allView(d);
+  }).catch(function(){
+    if(!last){app.textContent='';app.appendChild(el('div','msg','Could not load progress. Please refresh the page.'));return}
+    var l=document.querySelector('.live');if(l){l.className='live bad';l.lastChild.textContent='Reconnecting…'}
+  });
+}
+refresh();
+setInterval(function(){if(!document.hidden)refresh()},30000);
+})();
+</script>
+</body>
+</html>

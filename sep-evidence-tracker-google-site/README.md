@@ -53,3 +53,44 @@ The script must either be opened from the Sheet (**Extensions > Apps Script**), 
 - Items are grouped by the Example 3 evidence set (1 Engaged learners, 2 School leadership and management, 3 Inclusive education). The Type column (Core or Supporting) and the SEP, reporting and SEF details come from tracker v10.
 - After any code change, use **Manage deployments > Edit > New version**, otherwise staff keep seeing the old one.
 - If your Google admin blocks Apps Script web apps or sharing within the organisation, ask them to allow it.
+
+## Guided upload (Dec 2026)
+
+The upload panel is now a step-by-step guide with a progress stepper, coaching prompts and icons:
+
+1. **Choose file** – tap or drag a file in (PDF best, up to 15 MB). The prompt repeats what the item needs.
+2. **Name it** – "What is it?", course and year, with quick-pick suggestions and a colour-coded preview of the saved name (Team_Item_What_Course_Year).
+3. **Check and upload** – summary of file and destination folder, plus the parents'/carers' details confirmation.
+4. **Done** – success screen, with "Add another for this item".
+
+"Add a link instead" switches to a 3-step link flow. A "How it works" flowchart sits at the top of the page and remembers if it was closed. Only Index.html changed, so paste it over the old Index.html and deploy a **New version** (Code.gs is unchanged).
+
+## PDF only, with automatic conversion
+
+Everything saved to the team folder is a PDF (checked on the server, not just the page).
+
+- PDFs are accepted as they are (the file is checked to be a real PDF).
+- Word (.doc/.docx/.rtf/.odt/.txt), PowerPoint (.ppt/.pptx/.odp), Excel (.xls/.xlsx/.ods/.csv) and images (.jpg/.png/.gif) are converted to PDF on upload. The Log tab records "converted from .docx".
+- Anything else is refused with a message to save it as a PDF first.
+
+**One-time setup for conversion (owner only):**
+1. In Apps Script, click **Services +** (left sidebar), choose **Drive API** (v3) and **Add**. This is needed for Word, PowerPoint and Excel. Images and PDFs work without it.
+2. Select the function `testConversion` and click **Run**. Approve the new permissions (Documents). The log should say "OK" twice.
+3. **Deploy > Manage deployments > Edit > New version > Deploy.**
+
+Until step 1 is done, Word/PowerPoint/Excel uploads show a friendly "save it as a PDF" message instead.
+
+## Live progress on the team pages
+
+The web app can also show live progress (it refreshes itself every 30 seconds):
+
+| Where | Embed URL (Insert > Embed > By URL) |
+|---|---|
+| One faculty or team page | `<exec link>?view=progress&team=HSIE` |
+| Home page (all teams) | `<exec link>?view=progress` |
+
+Use the team name with `+` or `%20` for spaces, for example `team=Teaching+and+Learning`, `team=Senior+Executive` or `team=LaST+Team` (upper or lower case, `and` or `&` both work). It shows a progress ring, "X of Y items collected", what is still to collect with due dates (the item's "Upload:" description), and what is collected. No names or emails are shown.
+
+The upload tracker also accepts `?team=HSIE` so a team page's "Upload evidence" button can open it with that team already selected.
+
+Needs: Progress.html added to the Apps Script project (**+** > HTML > name it `Progress`), the new Code.gs and Index.html, then **Deploy > Manage deployments > Edit > New version**.
