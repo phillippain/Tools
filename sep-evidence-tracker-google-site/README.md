@@ -94,3 +94,14 @@ Use the team name with `+` or `%20` for spaces, for example `team=Teaching+and+L
 The upload tracker also accepts `?team=HSIE` so a team page's "Upload evidence" button can open it with that team already selected.
 
 Needs: Progress.html added to the Apps Script project (**+** > HTML > name it `Progress`), the new Code.gs and Index.html, then **Deploy > Manage deployments > Edit > New version**.
+
+**Compact mode:** add `&compact=1` (for example `?view=progress&team=HSIE&compact=1`) to show only the progress ring, counts, live marker and upload button, without the item lists. Use this on team pages, which already list every item.
+
+## Live team checklist (1 Dec 2026)
+
+Each team page now has one embed instead of a live box plus a static list: `exec?view=list&team=<Team+Name>`.
+
+- It shows the team header (folder, Evidence HQ and printable list buttons), a live progress bar, then the checklist in due-date groups with the colour-coded set, SEP link and example links. Collected items get a tick, drop the examples and move to a "Collected" group.
+- Every item has an **Upload evidence** button (`?team=...&item=E-058`) that opens the upload wizard on that item.
+- `Lists.gs` holds the example links, SEP wording, due-date group and team folder/PDF ids (generated from the 16 team pages). Items that are not in `LISTX` fall back to their Items-tab values.
+- Add the file `Lists.gs` to Apps Script alongside Code.gs and Items.gs, replace Code.gs, Index.html and Progress.html, then Deploy > Manage deployments > Edit > New version.

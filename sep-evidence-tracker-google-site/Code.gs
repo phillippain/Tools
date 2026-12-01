@@ -67,12 +67,25 @@ function onOpen() {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var team = String(p.team || '').replace(/[<>"'`\\]/g, '').slice(0, 60);
-  var t = HtmlService.createTemplateFromFile(p.view === 'progress' ? 'Progress' : 'Index');
-  t.params = JSON.stringify({ team: team }).replace(/</g, '\\u003c');
+  var isProg = p.view === 'progress' || p.view === 'list';
+  var item = /^[A-Za-z0-9-]{1,12}$/.test(String(p.item || '')) ? String(p.item) : '';
+  var t = HtmlService.createTemplateFromFile(isProg ? 'Progress' : 'Index');
+  t.params = JSON.stringify({ team: team, compact: p.compact === '1', list: p.view === 'list', item: item }).replace(/</g, '\\u003c');
   return t.evaluate()
-    .setTitle(p.view === 'progress' ? 'SEP evidence progress' : 'SEP Evidence Upload Tracker 2026')
+    .setTitle(isProg ? 'SEP evidence progress' : 'SEP Evidence Upload Tracker 2026')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); // lets the Google Site embed it
+}
+
+var DUE_LABEL = { 0: 'Due End of Term 4, 2026', 1: 'Due Term 1, 2027, end of Week 1', 4: 'Due Term 1, 2027, Week 4', 8: 'Due Term 1, 2027, Week 8', 9: 'Due Term 2, 2027 (after EV)' };
+function dueCode_(d) {
+  d = String(d);
+  if (/2026 T4/.test(d)) return 0;
+  if (/T1 Wk 1/.test(d)) return 1;
+  if (/T1 Wk 4/.test(d)) return 4;
+  if (/T1 Wk 7|T1 Wk 8/.test(d)) return 8;
+  if (/T2/.test(d)) return 9;
+  return 0;
 }
 
 /**
@@ -91,10 +104,14 @@ function getProgress(team) {
     var done = !!has[i.id], core = String(i.etype).toLowerCase() === 'core';
     t.total++; if (done) t.done++;
     if (core) { t.coreTotal++; if (done) t.coreDone++; }
-    t.items.push({ id: i.id, title: i.title, artefact: i.artefact, due: i.due, core: core, done: done, count: has[i.id] || 0 });
+    var lx = (typeof LISTX !== 'undefined' && LISTX[i.id]) || null;
+    var dc = lx ? lx[0] : dueCode_(i.due);
+    t.items.push({ id: i.id, title: i.title, artefact: i.artefact, due: i.due, core: core, done: done, count: has[i.id] || 0,
+      setNo: parseInt(i.set, 10) || 0, setName: String(i.set).replace(/^\d+\s*/, ''), dueCode: dc, dueLabel: DUE_LABEL[dc] || ('Due ' + i.due),
+      sep: lx ? lx[1] : '', ex: lx && lx[2] ? lx[2].split(';').map(function (e) { var q = e.split('|'); return [q[0], q[1]]; }) : [], ord: t.items.length });
   });
   var teams = order.map(function (n) { var t = by[n]; return { name: t.name, done: t.done, total: t.total, coreDone: t.coreDone, coreTotal: t.coreTotal }; });
-  if (want) order.forEach(function (n) { if (norm(n) === want) mine = by[n]; });
+  if (want) order.forEach(function (n) { if (norm(n) === want) { mine = by[n]; var tx = (typeof TEAMX !== 'undefined' && TEAMX[n]) || null; if (tx) { mine.folder = tx[0]; mine.pdf = tx[1]; mine.ht = tx[2]; } } });
   var all = teams.reduce(function (a, t) { a.done += t.done; a.total += t.total; return a; }, { done: 0, total: 0 });
   teams.sort(function (a, b) { return a.name === 'Whole school' ? 1 : b.name === 'Whole school' ? -1 : a.name.localeCompare(b.name); });
   return { updated: new Date().toISOString(), url: ScriptApp.getService().getUrl(), overall: all, teams: teams, team: mine };
