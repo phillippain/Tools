@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HSC results analysis 2026 · SSC Blackwattle Bay</title>
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:15px;color:#1b2430;line-height:1.45;background:#eef1f5}
 .wrap{max-width:900px;margin:0 auto;background:#fff;box-shadow:0 1px 8px rgba(16,37,63,.12)}
 .band{background:#10253F;color:#fff;padding:26px 28px 16px;border-bottom:4px solid #F9A825}.band h1{margin:0;font-size:26px;line-height:1.2}.band p{margin:6px 0 0;color:#cfd8e3;font-size:14px}
@@ -34,109 +35,122 @@ th{font-size:9.3pt}tr,.box,.ansb,.chart,.oq+.f{break-inside:avoid}.f:empty:befor
 details.optb{break-inside:auto}details.optb>summary{list-style:none}details.optb>summary::-webkit-details-marker{display:none}
 body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.empty{display:none}
 .chart{border:0;padding:0}.chart.empty{border:1.5px dashed #9aa6b5;padding:8px;min-height:30mm}.meta input{border:0;border-bottom:1px solid #b9c3d0;border-radius:0;padding:2px 0}select{-webkit-appearance:none;appearance:none}}
+.band .ed{color:#10253F}
+.ed{outline:1px dashed #1746d1;background:#f2f6ff;border-radius:3px;padding:1px 3px;min-width:40px;display:inline-block;white-space:pre-wrap}.ed:empty:before{content:"(empty)";color:#8a94a3}
+.edrow{display:flex;gap:6px;align-items:flex-start;margin:4px 0}.edrow .ed{flex:1;display:block}.x{border-color:#b42318;color:#b42318;padding:2px 8px;font-size:13px}.add{font-size:13px;padding:3px 10px;margin:4px 0 8px}
+.edlab{font-size:12px;color:#5b6675;white-space:nowrap}.edhelp{background:#f2f6ff;border:1px solid #c5d3f5;border-radius:4px;padding:8px 12px;margin:0 0 16px;font-size:14px}
+.preview{background:#fff8e6;border:1px solid #F9A825;border-radius:4px;padding:8px 10px;margin:0 0 14px;font-size:14px}
+.owner{margin-top:14px;font-size:13px}.owner a{color:#5b6675}
+@media print{.preview,.owner,#ebar{display:none!important}}
 </style></head><body>
 <div class="wrap">
-<div class="band"><h1><span id="ttl">HSC results analysis</span>: 2026</h1><p>Dashboard questions, question-by-question analysis and a 2027 goal · Sydney Secondary College Blackwattle Bay</p></div>
-<div class="bar"><button class="pri" id="bpdf">Create PDF</button><button id="bsave">Save progress file</button><button id="bload">Load progress file</button><button id="bclear">Clear form</button>
+<div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
+<div class="bar" id="bar"><button class="pri" id="bpdf">Create PDF</button><button id="bsave">Save progress file</button><button id="bload">Load progress file</button><button id="bclear">Clear form</button>
 <label style="font-size:13px"><input type="checkbox" id="hideopt" checked> Leave unanswered optional items out of the PDF</label><span id="status" role="status"></span><input type="file" id="fload" accept=".json,application/json" hidden></div>
+<div class="bar" id="ebar" hidden><b>Editing questions</b><button class="pri" id="edl">Download questions.js</button><button id="edone">Preview the form</button><button id="ediscard">Discard my edits</button><span id="estatus" role="status" style="font-size:13px;color:#5b6675;margin-left:auto"></span></div>
 <div class="in" id="app"></div></div>
+<script src="questions.js"></script>
 <script>
 (function(){
-var CORE='<span class="pill core">Core</span>',OPT='<span class="pill opt">Optional</span>',n=0,img=0;
-function k(){return 'f'+(n++)}
-function f(ph,cls){return '<div class="f '+(cls||'')+'" contenteditable="true" role="textbox" aria-multiline="true" data-k="'+k()+'" data-ph="'+(ph||'Type here')+'"></div>'}
-function tbl(head,rows,w){var h='<table>'+(w?'<colgroup>'+w.map(function(x){return '<col style="width:'+x+'%">'}).join('')+'</colgroup>':'')+'<tr>'+head.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>';
- for(var r=0;r<rows;r++){h+='<tr>';for(var c=0;c<head.length;c++)h+='<td>'+f(' ')+'</td>';h+='</tr>'}return h+'</table>'}
-function qa(qs,optFrom){var h='<table><colgroup><col style="width:44%"><col></colgroup>';qs.forEach(function(q,i){var o=optFrom!=null&&i>=optFrom;h+='<tr'+(o?' class="optrow"':'')+'><td class="q">'+(o?OPT+' ':'')+q+'</td><td>'+f('Type here','tall')+'</td></tr>'});return h+'</table>'}
-function core(t){return '<p>'+CORE+' '+(t||'')+'</p>'}
-function opt(qs,t){return '<details class="optb"><summary>'+OPT+' '+(t||'Go deeper')+' ('+qs.length+' questions)</summary>'+qs.map(function(q){return '<p class="oq">'+q+'</p>'+f('Type here')}).join('')+'</details>'}
-function ans(){return '<div class="ansb">'+f('Type here','tall')+'</div>'}
-function chart(name,where,lead){var id='c'+(img++);return '<h3>Chart: '+name+' <span>'+where+'</span></h3>'+(lead?'<p class="it">'+lead+'</p>':'')+
- '<div class="chart empty" data-c="'+id+'" tabindex="0" aria-label="Chart: '+name+'. Paste, drop or choose an image"><div class="ph">Paste the chart here (click this box, then Ctrl+V or Cmd+V), drag an image in, or choose a file.<br>In the Subject Dashboard, use Export image on the chart named above.</div><div class="cb"><button type="button" class="pick">Choose image</button><button type="button" class="rm" hidden>Remove image</button></div><input type="file" accept="image/*" hidden></div>'}
-function charth(name,where,lead){return '<h3>Chart: '+name+' <span>'+where+'</span></h3><p class="it">'+lead+'</p>'}
-function sec(t,b){return '<div class="sec"><h2>'+t+'</h2>'+b+'</div>'}
-function inp(l,key,ph){return '<label>'+l+'<input type="text" data-k="'+key+'" placeholder="'+(ph||'')+'"></label>'}
-var H='';
-H+='<div class="embed" id="emb" hidden>This form works best in its own tab, where saving and PDF creation are reliable. <a class="btn" id="newtab" target="_blank" rel="noopener">Open in a new tab ↗</a></div>';
-H+=sec('2026 at a glance','<div class="meta">'+inp('Subject','subject','for example Business Studies')+inp('Faculty','faculty')+inp('Meeting date','date')+inp('Facilitator','facil')+inp('Recorder','rec')+'</div>'+
- '<div class="meta">'+inp('Students','students')+inp('Male','male')+inp('Female','female')+inp('Avg HSC','avghsc')+inp('Median HSC','medhsc')+inp('Avg Ind. ATAR','avgatar')+inp('Median Ind. ATAR','medatar')+inp('NSW HSC Avg','nswhsc')+inp('NSW Indicative ATAR Avg','nswatar')+'</div>');
-H+=sec('How to use this form','<p>This form turns your 2026 results into one goal for 2027 and two or three actions. It draws on two sources: the <b>Subject Dashboard</b> (scores, bands, individual students and the assessment program) and the subject’s <b>2026 Results Analysis report</b> (every examination question against the state).</p><ul><li>'+CORE+' questions take one faculty meeting of about 60 minutes. Answer these first.</li><li>'+OPT+' questions go deeper. Open them where a core answer surprises you, or in a second meeting.</li><li><b>Before the meeting,</b> each teacher completes the predictions alone.</li><li><b>Two rules:</b> describe what the data shows before explaining why, and finish with one goal, not five.</li><li><b>Small cohorts:</b> with fewer than 10 students, treat every figure as a description of one year, not a trend.</li><li><b>Saving:</b> your answers are kept in this browser as you type. Nothing is sent anywhere. Use <b>Save progress file</b> to move your work to another computer or share it with a colleague, and <b>Create PDF</b> when you finish.</li></ul>');
-H+=sec('Before the meeting: predict',core('Write your answers before opening the dashboard or the report. Surprises are where to look first.')+qa(['Was our cohort ahead of or behind the state, and by about how many marks?','Which topic or section will be our strongest against the state?','Which question or skill will be our weakest?','Which teaching choice from this year do I expect made the biggest difference?']));
-H+=sec('Part 1: Overall achievement (Subject Dashboard)',core('All questions in Part 1 are core.')+'<p class="it noprint">Each heading names a chart and the dashboard tab it sits on. Add the charts that carry your argument, rather than all of them.</p>'+
- chart('HSC scores and bands','(Achievement tab of the Subject Dashboard)','What is the spread of HSC and Indicative ATAR scores, how does it sit against NSW, and are there discernible differences according to gender?')+
- qa(['Is the spread of HSC scores what you would expect of the cohort?','Are the highest HSC scores as high as you’d hoped and expected?'])+
- chart('Band achievement against NSW','(Achievement tab of the Subject Dashboard)','How did band achievement in this subject compare to NSW overall?')+
- chart('Band achievement against NSW over time','(Over Time tab of the Subject Dashboard)','Is band achievement for this cohort what we would expect, how does that compare to recent years, and how does it sit against NSW?')+
- '<p>Does band achievement in 2026 match with your expectations of how students could have achieved?</p>'+ans()+
- chart('Each student’s subject spread (the yellow dot chart)','(Students tab of the Subject Dashboard)','How well are students served in this subject compared to their others?')+
- '<p>How well were students served in this subject in 2026? How well were students served if they were higher achievers, middle achievers and lower achievers (if these groupings make sense for this cohort), and would you like to see improvement for any of them?</p>'+
- qa(['How well were students served in general:','Higher achievers:','Middle achievers:','Lower achievers:'])+
- chart('School assessment against the HSC exam','(Assessment tab of the Subject Dashboard)','')+
- '<p>How accurate a predictor of HSC exam achievement was the assessment program? Are you happy with where this is at? If you would like to see improvement, what might be helpful to consider?</p>'+ans());
-H+=sec('Part 2: Question by question (Results Analysis report)','<p class="it">Use the subject’s 2026 Results Analysis report. It shows the school and state mean for every question. It does not show individual students, classes or which options were chosen.</p>'+
- '<h3>The headline <span>(page 1 of the report: the four tiles and the summary)</span></h3>'+core('Complete the sentence. The estimated mean is built from question means and is not a NESA figure.')+
- '<div class="box"><b>Our headline sentence:</b> <i>Our 2026 cohort of ___ students finished ___ marks (ahead of / behind / level with) the state, mainly because of ___.</i>'+f('Write your headline sentence')+'</div>'+
- opt(['Is the gap spread across the paper, or concentrated in one or two questions? If you removed the largest gap, would the headline change?','Which section is furthest from the state, in either direction?','Does this headline agree with the HSC scores and bands in Part 1?'])+
- '<h3>Where marks were won <span>(the strengths in the summary and the green rows of the every-question table)</span></h3>'+core('Answer both.')+
- qa(['Which questions or parts were furthest ahead of the state? What do they share: topic, skill, question type or outcome?','Which one practice must we protect in 2027 because it is working? Name the task, resource, unit order or routine.'])+
- opt(['Was the state also high on these questions? If so, the question was easy for everyone and our lead is smaller than it looks.','Is there a question we expected to be a strength that was only level with the state?'])+
- '<h3>Where marks were lost <span>(the problem-question pages, the red and orange rows, and the patterns pages)</span></h3>'+core('Choose up to three questions, favouring the largest gaps behind the state and the highest mark value. Read the paper and the marking guidelines for each.')+
- tbl(['Question','What it asked','Our best explanation','Evidence we have or need'],3,[14,26,32,28])+
- opt(['Do the weakest questions share a topic, a skill, a question type, a command verb or an outcome?','Is each weakness one of knowledge (content not known), skill (calculation, reading a source, comparison), technique (not answering the verb) or question wording?','The report’s “likely error” lines and next steps are inferences from means, not from student answers. Which do you agree with, and which do you doubt?','Does the trends report show the same topic, verb or question type behind the state in earlier years?'])+
- '<h3>How far can we trust the numbers?</h3>'+core('Check each finding you want to act on. A single gap on a single question is a prompt to look, not a finding.')+
- tbl(['Finding we want to act on','Cohort or group size','Seen in other questions or years?','Confidence (low / medium / high)'],2,[40,18,22,20])+
- opt(['One student is about 100 divided by the cohort size, in percentage points, on a one-mark question. How much would one or two students change this finding?','For optional questions, the state figure is for state students who chose the same question. Does that change how we read the gap?','What would class-level results or student scripts tell us that the dashboard and the report cannot?'])+
- '<h3>Why might this have happened?</h3>'+core('Treat each explanation as a hypothesis to test. Keep the ones the faculty can change and park the rest.')+
- tbl(['Hypothesis','Could we change it?','How we would test it'],3,[44,20,36])+
- opt(['Teaching and sequence: when was the weakest topic taught, how long did it get, and how often was it revisited?','Practice: how often did students practise the question type that went badly, timed and with feedback against the marking guidelines?','Assessment: do our school tasks use the same command terms, mark values and stimulus types as the HSC paper? (See the assessment chart in Part 1.)','Syllabus: is the weak content new, changed or heavily skills-based, and did we adjust for it?','Students: did one group (a class, a course pattern, attendance) account for most of the gap?','Luck of the paper: was the question unusual in format or context, and did the state also find it hard?'],'Prompts for hypotheses'));
-H+=sec('What next?',core('Draw on both parts. Rows marked optional can wait for a second meeting.')+
- qa(['Are there areas you just want to maintain student achievement? (Start from your practice to protect in Part 2.)','Are there areas you want to see incremental improvement?','Are there areas you want to see significant improvement?','What are your top few priorities for this subject over the next 12 months? Things you have influence over in your faculty and classrooms.','Are there things in the preliminary course you’d like to change to see students better prepared for the HSC course?','Are there considerations for junior secondary to see students better prepared for their HSC studies?'],4));
-var checks=['It names one skill, topic or question type, not “improve results”','It has a 2026 starting figure','It has a target and a measure we can read in the 2027 results','It can be influenced by teaching or assessment we control','Every teacher in the faculty can say it in one sentence'];
-H+=sec('One goal for 2027',core('From your priorities, pick one goal the whole faculty can see, measure and own. Choose the finding with the most marks at stake and the best evidence, and name a number the 2027 dashboard or report will show.')+
- '<div class="box"><b>Goal frame:</b> <i>By the 2027 HSC, our students will ___ (skill or content), shown by ___ (measure) moving from ___ (2026 figure) to ___ (target), while we keep ___ (strength).</i></div><div class="box"><b>Our 2027 goal:</b>'+f('Write the goal','tall')+'</div>'+
- '<details class="optb" data-sel="1"><summary>'+OPT+' Check the goal</summary><table><colgroup><col style="width:80%"><col></colgroup><tr><th>Check</th><th>Yes / No</th></tr>'+checks.map(function(c,i){return '<tr><td class="q">'+c+'</td><td><select data-k="chk'+i+'" aria-label="'+c+'"><option value=""></option><option>Yes</option><option>No</option></select></td></tr>'}).join('')+'</table></details>');
-var cps=[['Term 1, early:','share the goal with all teachers; update programs and assessment tasks'],['Term 1, end:','first review of actions; check one piece of student work for the targeted skill'],['Term 2, end:','compare trial or assessment results on the targeted skill with 2026'],['Term 3, end:','decide what to revise before the HSC; record a prediction for the 2027 results'],['December 2027:','compare the measure with the target; count how many of this year’s predictions held']];
-H+=sec('Actions, evidence and review dates',core('Choose two or three actions that serve the goal. Give each an owner, the evidence that shows it happened, and a review date.')+tbl(['Action','Owner','Evidence it happened','Review date'],3,[40,16,28,16])+
- '<p>'+OPT+' Suggested checkpoints (tick the ones you will use; change to suit the school calendar):</p><div class="chk">'+cps.map(function(c,i){return '<label><input type="checkbox" data-k="cp'+i+'"> <b>'+c[0]+'</b> '+c[1]+'</label>'}).join('')+'</div>');
-H+='<p class="note">Completed with the HSC results analysis form, Sydney Secondary College Blackwattle Bay. Core questions are the minimum for one meeting; optional questions go deeper. Figures from the Results Analysis report are built from question means and are not NESA figures.</p>';
-document.getElementById('app').innerHTML=H;
-
-var KEY='ssc-hsc-analysis-2026-v1',D={},IM={},st=document.getElementById('status'),canStore=true,timer;
+var PUB=window.HSC_FORM, DKEY='ssc-hsc-form-draft-v1', KEY='ssc-hsc-analysis-2026-v2', app=document.getElementById('app');
+if(!PUB||!PUB.sections){app.innerHTML='<p><b>The questions file did not load.</b> Check that questions.js sits beside this page and has no missing commas or quotation marks. The safest fix is to restore the last working version.</p>';return}
+var draft=null;try{draft=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
+var F=draft&&draft.sections?draft:JSON.parse(JSON.stringify(PUB)), EDIT=location.hash==='#edit';
+var CORE='<span class="pill core">Core</span>',OPT='<span class="pill opt">Optional</span>';
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function T(path,text){return EDIT?'<span class="ed" contenteditable="true" data-p="'+path+'">'+esc(text)+'</span>':md(text)}
+function fld(key,ph,cls){return '<div class="f '+(cls||'')+'" '+(EDIT?'':'contenteditable="true" ')+'role="textbox" aria-multiline="true" data-k="'+esc(key)+'" data-ph="'+esc(EDIT?'(answer box)':(ph||'Type here'))+'"></div>'}
+function del(path,i){return EDIT?'<button type="button" class="x" data-del="'+path+'" data-i="'+i+'" aria-label="Remove this item">Remove</button>':''}
+function add(path,label){return EDIT?'<button type="button" class="add" data-add="'+path+'">+ Add '+label+'</button>':''}
+function block(b,p){var h='',ip=p+'.items';
+ if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label>'+T(p+'.fields.'+i+'.label',x.label)+'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'></label>'}).join('')+'</div>'}
+ else if(b.t==='text'){h='<p class="'+(b.style==='note'?'it':b.style==='screen'?'it noprint':'')+'">'+T(p+'.text',b.text)+'</p>'}
+ else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x).replace(/<b>Core<\/b>/,CORE).replace(/<b>Optional<\/b>/,OPT)+'</li>'}).join('')+'</ul>'}
+ else if(b.t==='core'){h='<p>'+CORE+' '+T(p+'.text',b.text)+'</p>'}
+ else if(b.t==='heading'){h='<h3>'+T(p+'.text',b.text)+' <span>'+T(p+'.note',b.note)+'</span></h3>'}
+ else if(b.t==='qa'){h='<table><colgroup><col style="width:44%"><col></colgroup>'+b.items.map(function(x,i){return '<tr'+(x.optional?' class="optrow"':'')+'><td class="q">'+(x.optional?OPT+' ':'')+T(ip+'.'+i+'.q',x.q)+
+   (EDIT?'<div class="edrow"><label class="edlab"><input type="checkbox" data-opt="'+ip+'.'+i+'"'+(x.optional?' checked':'')+'> optional</label>'+del(ip,i)+'</div>':'')+'</td><td>'+fld(x.id,'Type here','tall')+'</td></tr>'}).join('')+'</table>'+add(ip,'a question')}
+ else if(b.t==='optional'){var inner=b.items.map(function(x,i){return '<div class="oq'+(EDIT?' edrow':'')+'">'+T(ip+'.'+i+'.q',x.q)+del(ip,i)+'</div>'+fld(x.id)}).join('')+add(ip,'a question');
+   h=EDIT?'<div class="optb" style="background:#fffaf0;border-left:3px solid #F9A825;padding:6px 10px;margin:8px 0 10px"><p>'+OPT+' '+T(p+'.title',b.title)+'</p>'+inner+'</div>':'<details class="optb"><summary>'+OPT+' '+md(b.title)+' ('+b.items.length+' question'+(b.items.length===1?'':'s')+')</summary>'+inner+'</details>'}
+ else if(b.t==='chart'){h='<h3>Chart: '+T(p+'.name',b.name)+' <span>'+T(p+'.where',b.where)+'</span></h3>'+((b.lead||EDIT)?'<p class="it">'+T(p+'.lead',b.lead)+'</p>':'')+
+   '<div class="chart empty" data-c="'+esc(b.id)+'" tabindex="0" aria-label="Chart: '+esc(b.name)+'. Paste, drop or choose an image"><div class="ph">Paste the chart here (click this box, then Ctrl+V or Cmd+V), drag an image in, or choose a file.<br>In the Subject Dashboard, use Export image on the chart named above.</div><div class="cb"><button type="button" class="pick"'+(EDIT?' disabled':'')+'>Choose image</button><button type="button" class="rm" hidden>Remove image</button></div><input type="file" accept="image/*" hidden></div>'}
+ else if(b.t==='table'){h='<table>'+(b.widths?'<colgroup>'+b.widths.map(function(w){return '<col style="width:'+w+'%">'}).join('')+'</colgroup>':'')+'<tr>'+b.head.map(function(c,i){return '<th>'+T(p+'.head.'+i,c)+'</th>'}).join('')+'</tr>';
+   for(var r=0;r<b.rows;r++){h+='<tr>';for(var c=0;c<b.head.length;c++)h+='<td>'+fld(b.id+'_'+r+'_'+c,' ')+'</td>';h+='</tr>'}h+='</table>';
+   if(EDIT)h+='<p class="edlab">Answer rows: <button type="button" class="add" data-rows="'+p+'" data-d="-1">−</button> '+b.rows+' <button type="button" class="add" data-rows="'+p+'" data-d="1">+</button></p>'}
+ else if(b.t==='box'){h='<div class="box"><b>'+T(p+'.label',b.label)+'</b> <i>'+T(p+'.text',b.text)+'</i>'+(b.id?fld(b.id,b.ph||'Type here','tall'):'')+'</div>'}
+ else if(b.t==='checks'){var rows=b.items.map(function(x,i){return '<tr><td class="q">'+T(ip+'.'+i+'.q',x.q)+(EDIT?' '+del(ip,i):'')+'</td><td><select data-k="'+esc(x.id)+'" aria-label="'+esc(x.q)+'"'+(EDIT?' disabled':'')+'><option value=""></option><option>Yes</option><option>No</option></select></td></tr>'}).join('');
+   var tb='<table><colgroup><col style="width:80%"><col></colgroup><tr><th>Check</th><th>Yes / No</th></tr>'+rows+'</table>'+add(ip,'a check');
+   h=EDIT?'<p>'+OPT+' '+T(p+'.title',b.title)+'</p>'+tb:'<details class="optb" data-sel="1"><summary>'+OPT+' '+md(b.title)+'</summary>'+tb+'</details>'}
+ else if(b.t==='ticks'){h='<p>'+OPT+' '+T(p+'.text',b.text)+'</p><div class="chk">'+b.items.map(function(x,i){return EDIT?'<div class="edrow">'+T(ip+'.'+i+'.q',x.q)+del(ip,i)+'</div>':'<label><input type="checkbox" data-k="'+esc(x.id)+'"> '+md(x.q)+'</label>'}).join('')+'</div>'+add(ip,'a checkpoint')}
+ return h}
+function render(){var H='';
+ if(EDIT)H+='<div class="edhelp"><b>You are editing the questions.</b> Click any blue-outlined text to change it. Use Remove and + Add to change the lists, and tick “optional” to move a question out of the core set. Wrap words in **two asterisks** to make them bold. Your edits are kept in this browser only. To make them live for everyone, press <b>Download questions.js</b>, replace the file of that name in the repository folder and push.</div>';
+ else{H+='<div class="embed" id="emb" hidden>This form works best in its own tab, where saving and PDF creation are reliable. <a class="btn" id="newtab" target="_blank" rel="noopener">Open in a new tab ↗</a></div>';
+  if(draft)H+='<div class="preview"><b>You are previewing your edited questions.</b> Other people still see the published version until the downloaded questions.js replaces the one in the repository. <a class="btn" href="#edit">Keep editing</a></div>'}
+ F.sections.forEach(function(s,i){var p='sections.'+i;H+='<div class="sec"><h2>'+T(p+'.title',s.title)+'</h2>'+s.blocks.map(function(b,j){return block(b,p+'.blocks.'+j)}).join('')+'</div>'});
+ H+='<p class="note">'+T('footnote',F.footnote)+'</p>';
+ if(!EDIT)H+='<p class="owner"><a href="#edit">Edit questions (for the form’s owner)</a></p>';
+ app.innerHTML=H;document.getElementById('sub').innerHTML=EDIT?'<span class="ed" contenteditable="true" data-p="subtitle">'+esc(F.subtitle)+'</span>':md(F.subtitle);document.getElementById('yr').textContent=F.year;
+ document.getElementById('bar').hidden=EDIT;document.getElementById('ebar').hidden=!EDIT;title()}
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function title(){var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
+
+/* ---------- editing ---------- */
+function ref(path){var parts=path.split('.'),o=F;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];return [o,parts[parts.length-1]]}
+function getp(path){var r=ref(path);return r[0][r[1]]}
+function saveDraft(){draft=F;try{localStorage.setItem(DKEY,JSON.stringify(F));document.getElementById('estatus').textContent='Edits kept in this browser '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){document.getElementById('estatus').textContent='This browser cannot keep your edits: download the file before closing.'}}
+function newid(){return 'q'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)}
+app.addEventListener('input',function(e){var t=e.target;if(!EDIT)return;if(t.matches('.ed')){var r=ref(t.getAttribute('data-p'));r[0][r[1]]=t.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,'');saveDraft()}});
+document.getElementById('sub').addEventListener('input',function(e){if(EDIT&&e.target.matches('.ed')){F.subtitle=e.target.innerText.trim();saveDraft()}});
+app.addEventListener('change',function(e){var t=e.target;if(EDIT&&t.hasAttribute('data-opt')){var it=getp(t.getAttribute('data-opt'));if(t.checked)it.optional=true;else delete it.optional;saveDraft();keep(render)}});
+app.addEventListener('click',function(e){var t=e.target;if(!EDIT||!t.closest)return;var b;
+ if((b=t.closest('[data-del]'))){var arr=getp(b.getAttribute('data-del'));if(arr.length<=1){alert('A list needs at least one item. Change its wording instead.');return}arr.splice(+b.getAttribute('data-i'),1);saveDraft();keep(render)}
+ else if((b=t.closest('[data-add]'))){var a=getp(b.getAttribute('data-add'));a.push(typeof a[0]==='string'?'New point':{id:newid(),q:'New question'});saveDraft();keep(render)}
+ else if((b=t.closest('[data-rows]'))){var blk=getp(b.getAttribute('data-rows'));blk.rows=Math.max(1,Math.min(12,blk.rows+ +b.getAttribute('data-d')));saveDraft();keep(render)}});
+function keep(fn){var y=window.scrollY;fn();window.scrollTo(0,y)}
+document.getElementById('edl').onclick=function(){var head='// Questions and wording for the HSC results analysis form.\n// The safest way to change this file is on the form itself: open the form, scroll to the bottom,\n// choose "Edit questions", make your changes and press "Download questions.js". Then replace this file.\n// If you edit by hand: change only the text inside the quotation marks, keep every "id" as it is\n// (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold.\nwindow.HSC_FORM = ';
+ var b=new Blob([head+JSON.stringify(F,null,1)+';\n'],{type:'text/javascript'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='questions.js';document.body.appendChild(a);a.click();a.remove();document.getElementById('estatus').textContent='questions.js downloaded. Replace the file in the repository folder and push.'};
+document.getElementById('edone').onclick=function(){location.hash=''};
+document.getElementById('ediscard').onclick=function(){if(!confirm('Discard your edits and go back to the published questions?'))return;try{localStorage.removeItem(DKEY)}catch(e){}draft=null;F=JSON.parse(JSON.stringify(PUB));location.hash='';start()};
+window.addEventListener('hashchange',function(){EDIT=location.hash==='#edit';start();window.scrollTo(0,0)});
+
+/* ---------- answers ---------- */
+var D={},IM={},st=document.getElementById('status'),timer;
 function val(el){return el.type==='checkbox'?el.checked:(el.matches('.f')?el.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,''):el.value)}
 function setv(el,v){if(el.type==='checkbox')el.checked=!!v;else if(el.matches('.f'))el.textContent=v||'';else el.value=v||''}
-function collect(){D={};$all('[data-k]').forEach(function(el){var v=val(el);if(v)D[el.getAttribute('data-k')]=v});return {v:1,fields:D,images:IM}}
+var LAST={};
+function collect(){D={};for(var k0 in LAST)D[k0]=LAST[k0];$all('[data-k]').forEach(function(el){var v=val(el),k=el.getAttribute('data-k');if(v)D[k]=v;else delete D[k]});LAST=D;return {v:2,fields:D,images:IM}}
 function say(t){st.textContent=t}
-function store(){var data=collect();marks();title();try{localStorage.setItem(KEY,JSON.stringify(data));say('Saved in this browser '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}
- catch(e){try{localStorage.setItem(KEY,JSON.stringify({v:1,fields:D,images:{}}));say('Text saved in this browser. Charts are too large to keep here: use Save progress file.')}catch(e2){canStore=false;say('This browser is not keeping your answers. Use Save progress file before you close the page.')}}}
+function store(){if(EDIT)return;var data=collect();marks();title();try{localStorage.setItem(KEY,JSON.stringify(data));say('Saved in this browser '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){try{localStorage.setItem(KEY,JSON.stringify({v:2,fields:D,images:{}}));say('Text saved in this browser. Charts are too large to keep here: use Save progress file.')}catch(e2){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}}}
 function later(){clearTimeout(timer);timer=setTimeout(store,500)}
-function apply(data){if(!data||!data.fields)return;$all('[data-k]').forEach(function(el){setv(el,data.fields[el.getAttribute('data-k')])});IM=data.images||{};$all('.chart').forEach(function(c){show(c,IM[c.getAttribute('data-c')])});marks();title()}
-function title(){var s=(document.querySelector('[data-k=subject]').value||'').trim();document.getElementById('ttl').textContent=s||'HSC results analysis';document.title=(s?s+' ':'')+'HSC results analysis 2026'}
+function apply(data){if(!data||!data.fields)return;LAST=data.fields;$all('[data-k]').forEach(function(el){setv(el,data.fields[el.getAttribute('data-k')])});IM=data.images||{};$all('.chart').forEach(function(c){show(c,IM[c.getAttribute('data-c')])});marks();title()}
 function marks(){$all('details.optb').forEach(function(d){var any=Array.prototype.some.call(d.querySelectorAll('[data-k]'),function(el){return !!val(el)});d.classList.toggle('empty',!any)});
  $all('tr.optrow').forEach(function(r){r.classList.toggle('empty',!val(r.querySelector('.f')))})}
 function show(c,src){var old=c.querySelector('img');if(old)old.remove();c.classList.toggle('empty',!src);c.querySelector('.ph').hidden=!!src;c.querySelector('.rm').hidden=!src;c.querySelector('.pick').textContent=src?'Replace image':'Choose image';
  if(src){var i=new Image();i.src=src;i.alt=c.getAttribute('aria-label').split('.')[0];c.insertBefore(i,c.firstChild)}}
-function take(c,file){if(!file||!/^image\//.test(file.type))return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1500,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+function take(c,file){if(EDIT||!file||!/^image\//.test(file.type))return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1500,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
  var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);var u=cv.toDataURL('image/jpeg',.86);IM[c.getAttribute('data-c')]=u;show(c,u);store()};im.src=r.result};r.readAsDataURL(file)}
-$all('.chart').forEach(function(c){var fi=c.querySelector('input[type=file]');
+function wire(){$all('.chart').forEach(function(c){var fi=c.querySelector('input[type=file]');
  c.querySelector('.pick').onclick=function(){fi.click()};fi.onchange=function(){take(c,fi.files[0]);fi.value=''};
  c.querySelector('.rm').onclick=function(){delete IM[c.getAttribute('data-c')];show(c,null);store()};
  c.addEventListener('paste',function(e){var it=(e.clipboardData||{}).items||[];for(var i=0;i<it.length;i++)if(it[i].kind==='file'){e.preventDefault();take(c,it[i].getAsFile());return}});
  c.addEventListener('dragover',function(e){e.preventDefault();c.classList.add('drag')});c.addEventListener('dragleave',function(){c.classList.remove('drag')});
  c.addEventListener('drop',function(e){e.preventDefault();c.classList.remove('drag');take(c,e.dataTransfer.files[0])})});
-document.addEventListener('input',later);document.addEventListener('change',later);
-document.addEventListener('paste',function(e){var t=e.target.closest&&e.target.closest('.f');if(!t)return;e.preventDefault();var s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
-try{apply(JSON.parse(localStorage.getItem(KEY)||'null'));if(Object.keys(D).length||localStorage.getItem(KEY))say('Earlier answers restored from this browser')}catch(e){canStore=false;say('This browser is not keeping your answers. Use Save progress file before you close the page.')}
-marks();
+ if(!EDIT&&window.self!==window.top){var e=document.getElementById('emb');e.hidden=false;document.getElementById('newtab').href=location.href.split('#')[0]}}
+document.addEventListener('input',function(e){if(!EDIT&&!e.target.matches('.ed'))later()});document.addEventListener('change',function(e){if(!EDIT&&e.target.id!=='hideopt'&&e.target.id!=='fload')later()});
+document.addEventListener('paste',function(e){var t=e.target.closest&&e.target.closest('.f,.ed');if(!t)return;e.preventDefault();var s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
+function start(){render();wire();if(EDIT)return;try{var raw=localStorage.getItem(KEY);apply(JSON.parse(raw||'null'));if(raw)say('Earlier answers restored from this browser')}catch(e){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}marks()}
+start();
 var ho=document.getElementById('hideopt');function hop(){document.body.classList.toggle('hideopt',ho.checked)}ho.onchange=hop;hop();
-function fname(ext){var s=(D.subject||'Subject').replace(/[^A-Za-z0-9 ]+/g,' ').trim()||'Subject';return 'HSC results analysis 2026 - '+s+'.'+ext}
+function fname(ext){var s=(D.subject||'Subject').replace(/[^A-Za-z0-9 ]+/g,' ').trim()||'Subject';return 'HSC results analysis '+F.year+' - '+s+'.'+ext}
 document.getElementById('bpdf').onclick=function(){store();$all('details.optb').forEach(function(d){d.dataset.was=d.open?'1':'';d.open=true});var t=document.title;document.title=fname('pdf').replace(/\.pdf$/,'');
  say('In the print window, choose “Save as PDF” as the printer.');setTimeout(function(){try{window.print()}catch(e){say('Printing is blocked here. Open the form in a new tab and try again.')}
  setTimeout(function(){document.title=t;$all('details.optb').forEach(function(d){d.open=!!d.dataset.was})},400)},60)};
 document.getElementById('bsave').onclick=function(){var b=new Blob([JSON.stringify(collect())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname('json');document.body.appendChild(a);a.click();a.remove();say('Progress file downloaded')};
 var fl=document.getElementById('fload');document.getElementById('bload').onclick=function(){fl.click()};
 fl.onchange=function(){var file=fl.files[0];if(!file)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.fields)throw 0;apply(d);store();say('Progress file loaded')}catch(e){say('That file is not a progress file from this form.')}};r.readAsText(file);fl.value=''};
-document.getElementById('bclear').onclick=function(){if(!confirm('Clear every answer and chart in this form? This cannot be undone. Save a progress file first if you may need them.'))return;apply({fields:{},images:{}});try{localStorage.removeItem(KEY)}catch(e){}say('Form cleared')};
-if(window.self!==window.top){var e=document.getElementById('emb');e.hidden=false;document.getElementById('newtab').href=location.href}
+document.getElementById('bclear').onclick=function(){if(!confirm('Clear every answer and chart in this form? This cannot be undone. Save a progress file first if you may need them.'))return;LAST={};apply({fields:{},images:{}});try{localStorage.removeItem(KEY)}catch(e){}say('Form cleared')};
 })();
 </script></body></html>
