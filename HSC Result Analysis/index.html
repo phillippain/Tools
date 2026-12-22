@@ -123,7 +123,7 @@ function render(){var H='';
  document.getElementById('bar').hidden=EDIT;document.getElementById('sbar').hidden=EDIT;document.getElementById('ebar').hidden=!EDIT;title()}
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
- if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')+'<a class="dashurl" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+(go!==su.link?'File in Google Drive: ':'')+esc(su.link)+'</a>'}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
+ if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
 function title(){dash();fac();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */
@@ -250,11 +250,11 @@ function repLoad(d){var sec=d.getAttribute('data-rep'),body=d.querySelector('.re
  if(!ON.member){msg('Report extracts are for staff on the HSC Analysis shared drive. Open your subject’s BWB Subject Analysis report alongside.');return}
  if(!s){msg('Choose your subject at the top of the form to see this part of its report.');return}
  var key=s+'|'+sec;if(d.getAttribute('data-got')===key)return;d.setAttribute('data-got',key);
- function show(r){if(d.getAttribute('data-got')!==key)return;if(!r.pages||!r.pages.length){msg(r.none==='setup'?'Report extracts have not been set up yet. Open your subject’s BWB Subject Analysis report alongside.':r.none==='subject'?'There is no BWB Subject Analysis report for '+esc(s)+'.':'The '+esc(s)+' report has no separate page for this part. Check the other extracts.');return}
+ function show(r){if(!r.pages||!r.pages.length){msg(r.none==='setup'?'Report extracts have not been set up yet. Open your subject’s BWB Subject Analysis report alongside.':r.none==='subject'?'There is no BWB Subject Analysis report for '+esc(s)+'.':'The '+esc(s)+' report has no separate page for this part. Check the other extracts.');return}
   body.innerHTML=r.pages.map(function(p){return '<img src="'+p.data+'" alt="Page '+p.n+' of the '+esc(s)+' BWB Subject Analysis report">'}).join('')+'<p>Page'+(r.pages.length>1?'s ':' ')+r.pages.map(function(p){return p.n}).join(', ')+' of the '+esc(s)+' report. These pages are not included in the PDF.</p>'}
  if(REP[key]){show(REP[key]);return}
  msg('Loading this part of the report…');
- run('hscReport',[s,sec],function(r){REP[key]=r;show(r)},function(e){d.removeAttribute('data-got');msg('The report could not be loaded: '+nice(e))})}
+ run('hscReport',[s,sec],function(r){if(r.pages&&r.pages.length)REP[key]=r;else d.removeAttribute('data-got');show(r)},function(e){d.removeAttribute('data-got');msg('The report could not be loaded: '+nice(e))})}
 app.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d.matches('details.rep')&&d.open)repLoad(d)},true);
 function repReset(){$all('details.rep').forEach(function(d){d.removeAttribute('data-got');if(d.open)repLoad(d);else d.querySelector('.repbody').innerHTML=''})}
 var ho=document.getElementById('hideopt');function hop(){document.body.classList.toggle('hideopt',ho.checked)}ho.onchange=hop;hop();
