@@ -39,6 +39,13 @@ body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.e
 .ed{outline:1px dashed #1746d1;background:#f2f6ff;border-radius:3px;padding:1px 3px;min-width:40px;display:inline-block;white-space:pre-wrap}.ed:empty:before{content:"(empty)";color:#8a94a3}
 .edrow{display:flex;gap:6px;align-items:flex-start;margin:4px 0}.edrow .ed{flex:1;display:block}.x{border-color:#b42318;color:#b42318;padding:2px 8px;font-size:13px}.add{font-size:13px;padding:3px 10px;margin:4px 0 8px}
 .edlab{font-size:12px;color:#5b6675;white-space:nowrap}.edhelp{background:#f2f6ff;border:1px solid #c5d3f5;border-radius:4px;padding:8px 12px;margin:0 0 16px;font-size:14px}
+.blk{border:1px solid #dfe5ee;border-radius:6px;padding:4px 8px 6px;margin:0;background:#fff}.blk.moved{box-shadow:0 0 0 3px #F9A825}
+.blkbar,.secbar{display:flex;gap:6px;align-items:center;margin:0 0 4px}.secbar{margin-bottom:2px}.blab{font-size:12px;color:#5b6675;margin-right:auto;text-transform:uppercase;letter-spacing:.04em}
+.grip{cursor:grab;user-select:none;font-size:13px;background:#10253F;color:#fff;border-radius:5px;padding:2px 9px}.grip:active{cursor:grabbing}.mv{font-size:12px;padding:1px 8px}.mv:disabled{opacity:.35;cursor:default}
+.dz{height:40px;margin:4px 0;border-radius:5px;display:flex;align-items:center;justify-content:center;border:2px dashed #9db4ee;background:#f7f9ff}.dz span{font-size:13px;color:#1746d1}.dz.over{background:#dbe6ff;border-color:#1746d1}
+.blk{margin:6px 0}.blk.ot{box-shadow:0 -4px 0 0 #1746d1}.blk.ob{box-shadow:0 4px 0 0 #1746d1}
+.inst{font-weight:600;color:#10253F}.meta select.sel{font:inherit;width:100%;border:1px solid #b9c3d0;border-radius:4px;padding:6px 8px;background:#fff}.dash{margin:8px 0}.dashurl{display:block;margin-top:6px;font-size:9pt;word-break:break-all}a{color:#1746d1}
+@media print{.dashurl{display:block;color:#5b6675}.dash .btn{border:0;padding:0;color:#10253F;font-weight:600}.meta select.sel{border:0;border-bottom:1px solid #b9c3d0;border-radius:0;padding:2px 0}}
 .preview{background:#fff8e6;border:1px solid #F9A825;border-radius:4px;padding:8px 10px;margin:0 0 14px;font-size:14px}
 .owner{margin-top:14px;font-size:13px}.owner a{color:#5b6675}
 @media print{.preview,.owner,#ebar{display:none!important}}
@@ -46,55 +53,66 @@ body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.e
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
 <div class="bar" id="bar"><button class="pri" id="bpdf">Create PDF</button><button id="bsave">Save progress file</button><button id="bload">Load progress file</button><button id="bclear">Clear form</button>
-<label style="font-size:13px"><input type="checkbox" id="hideopt" checked> Leave unanswered optional items out of the PDF</label><span id="status" role="status"></span><input type="file" id="fload" accept=".json,application/json" hidden></div>
-<div class="bar" id="ebar" hidden><b>Editing questions</b><button class="pri" id="edl">Download questions.js</button><button id="edone">Preview the form</button><button id="ediscard">Discard my edits</button><span id="estatus" role="status" style="font-size:13px;color:#5b6675;margin-left:auto"></span></div>
+<label style="font-size:13px"><input type="checkbox" id="hideopt" checked> Leave empty chart slots out of the PDF</label><span id="status" role="status"></span><input type="file" id="fload" accept=".json,application/json" hidden></div>
+<div class="bar" id="ebar" hidden><b>Editing questions</b><button class="pri" id="edl">Download questions.js</button><button id="ecopy">Copy file text</button><button id="edone">Preview the form</button><button id="ediscard">Discard my edits</button><span id="estatus" role="status" style="font-size:13px;color:#5b6675;margin-left:auto"></span></div>
+<textarea id="ecopybox" hidden readonly aria-label="Text of questions.js" style="width:100%;height:160px;font:12px monospace"></textarea>
 <div class="in" id="app"></div></div>
 <script src="questions.js"></script>
 <script>
 (function(){
-var PUB=window.HSC_FORM, DKEY='ssc-hsc-form-draft-v1', KEY='ssc-hsc-analysis-2026-v2', app=document.getElementById('app');
+function isEdit(){return location.hash==='#edit'||(!!window.HSC_PANEL&&location.hash!=='#form')}
+var PUB=window.HSC_FORM, DKEY='ssc-hsc-form-draft-v1', KEY='ssc-hsc-analysis-2026-v3', app=document.getElementById('app');
 if(!PUB||!PUB.sections){app.innerHTML='<p><b>The questions file did not load.</b> Check that questions.js sits beside this page and has no missing commas or quotation marks. The safest fix is to restore the last working version.</p>';return}
 var draft=null;try{draft=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
-var F=draft&&draft.sections?draft:JSON.parse(JSON.stringify(PUB)), EDIT=location.hash==='#edit';
+var F=draft&&draft.sections?draft:JSON.parse(JSON.stringify(PUB)), EDIT=isEdit();
 var CORE='<span class="pill core">Core</span>',OPT='<span class="pill opt">Optional</span>';
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function md(t){return esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>')}
 function T(path,text){return EDIT?'<span class="ed" contenteditable="true" data-p="'+path+'">'+esc(text)+'</span>':md(text)}
 function fld(key,ph,cls){return '<div class="f '+(cls||'')+'" '+(EDIT?'':'contenteditable="true" ')+'role="textbox" aria-multiline="true" data-k="'+esc(key)+'" data-ph="'+esc(EDIT?'(answer box)':(ph||'Type here'))+'"></div>'}
 function del(path,i){return EDIT?'<button type="button" class="x" data-del="'+path+'" data-i="'+i+'" aria-label="Remove this item">Remove</button>':''}
 function add(path,label){return EDIT?'<button type="button" class="add" data-add="'+path+'">+ Add '+label+'</button>':''}
 function block(b,p){var h='',ip=p+'.items';
- if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label>'+T(p+'.fields.'+i+'.label',x.label)+'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'></label>'}).join('')+'</div>'}
+ if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label>'+T(p+'.fields.'+i+'.label',x.label)+(x.type==='subject'?'<select class="sel" data-k="'+esc(x.id)+'"'+(EDIT?' disabled':'')+'><option value="">Choose a subject</option>'+(F.subjects||[]).map(function(su){return '<option>'+esc(su.name)+'</option>'}).join('')+'</select>':'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'>')+'</label>'}).join('')+'</div>'}
  else if(b.t==='text'){h='<p class="'+(b.style==='note'?'it':b.style==='screen'?'it noprint':'')+'">'+T(p+'.text',b.text)+'</p>'}
- else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x).replace(/<b>Core<\/b>/,CORE).replace(/<b>Optional<\/b>/,OPT)+'</li>'}).join('')+'</ul>'}
- else if(b.t==='core'){h='<p>'+CORE+' '+T(p+'.text',b.text)+'</p>'}
+ else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x)+'</li>'}).join('')+'</ul>'}
+ else if(b.t==='core'){h='<p class="inst">'+T(p+'.text',b.text)+'</p>'}
+ else if(b.t==='dashlink'){h=EDIT?'<p class="edlab">Link wording ({subject} is replaced by the chosen subject):</p><div class="edrow">'+T(p+'.text',b.text)+'</div><p class="edlab">Shown before a subject is chosen:</p><div class="edrow">'+T(p+'.choose',b.choose)+'</div><p class="edlab">Shown when the subject has no link yet:</p><div class="edrow">'+T(p+'.missing',b.missing)+'</div>':'<p class="dash" data-dash="'+p+'"></p>'}
  else if(b.t==='heading'){h='<h3>'+T(p+'.text',b.text)+' <span>'+T(p+'.note',b.note)+'</span></h3>'}
  else if(b.t==='qa'){h='<table><colgroup><col style="width:44%"><col></colgroup>'+b.items.map(function(x,i){return '<tr'+(x.optional?' class="optrow"':'')+'><td class="q">'+(x.optional?OPT+' ':'')+T(ip+'.'+i+'.q',x.q)+
    (EDIT?'<div class="edrow"><label class="edlab"><input type="checkbox" data-opt="'+ip+'.'+i+'"'+(x.optional?' checked':'')+'> optional</label>'+del(ip,i)+'</div>':'')+'</td><td>'+fld(x.id,'Type here','tall')+'</td></tr>'}).join('')+'</table>'+add(ip,'a question')}
  else if(b.t==='optional'){var inner=b.items.map(function(x,i){return '<div class="oq'+(EDIT?' edrow':'')+'">'+T(ip+'.'+i+'.q',x.q)+del(ip,i)+'</div>'+fld(x.id)}).join('')+add(ip,'a question');
    h=EDIT?'<div class="optb" style="background:#fffaf0;border-left:3px solid #F9A825;padding:6px 10px;margin:8px 0 10px"><p>'+OPT+' '+T(p+'.title',b.title)+'</p>'+inner+'</div>':'<details class="optb"><summary>'+OPT+' '+md(b.title)+' ('+b.items.length+' question'+(b.items.length===1?'':'s')+')</summary>'+inner+'</details>'}
  else if(b.t==='chart'){h='<h3>Chart: '+T(p+'.name',b.name)+' <span>'+T(p+'.where',b.where)+'</span></h3>'+((b.lead||EDIT)?'<p class="it">'+T(p+'.lead',b.lead)+'</p>':'')+
-   '<div class="chart empty" data-c="'+esc(b.id)+'" tabindex="0" aria-label="Chart: '+esc(b.name)+'. Paste, drop or choose an image"><div class="ph">Paste the chart here (click this box, then Ctrl+V or Cmd+V), drag an image in, or choose a file.<br>In the Subject Dashboard, use Export image on the chart named above.</div><div class="cb"><button type="button" class="pick"'+(EDIT?' disabled':'')+'>Choose image</button><button type="button" class="rm" hidden>Remove image</button></div><input type="file" accept="image/*" hidden></div>'}
+   '<div class="chart empty" data-c="'+esc(b.id)+'" tabindex="0" aria-label="Chart: '+esc(b.name)+'. Paste, drop or choose an image"><div class="ph">Paste the chart here (click this box, then Ctrl+V or Cmd+V), drag an image in, or choose a file.<br>In the Graham Wright dashboard, use Export image on the chart named above.</div><div class="cb"><button type="button" class="pick"'+(EDIT?' disabled':'')+'>Choose image</button><button type="button" class="rm" hidden>Remove image</button></div><input type="file" accept="image/*" hidden></div>'}
  else if(b.t==='table'){h='<table>'+(b.widths?'<colgroup>'+b.widths.map(function(w){return '<col style="width:'+w+'%">'}).join('')+'</colgroup>':'')+'<tr>'+b.head.map(function(c,i){return '<th>'+T(p+'.head.'+i,c)+'</th>'}).join('')+'</tr>';
    for(var r=0;r<b.rows;r++){h+='<tr>';for(var c=0;c<b.head.length;c++)h+='<td>'+fld(b.id+'_'+r+'_'+c,' ')+'</td>';h+='</tr>'}h+='</table>';
    if(EDIT)h+='<p class="edlab">Answer rows: <button type="button" class="add" data-rows="'+p+'" data-d="-1">−</button> '+b.rows+' <button type="button" class="add" data-rows="'+p+'" data-d="1">+</button></p>'}
  else if(b.t==='box'){h='<div class="box"><b>'+T(p+'.label',b.label)+'</b> <i>'+T(p+'.text',b.text)+'</i>'+(b.id?fld(b.id,b.ph||'Type here','tall'):'')+'</div>'}
  else if(b.t==='checks'){var rows=b.items.map(function(x,i){return '<tr><td class="q">'+T(ip+'.'+i+'.q',x.q)+(EDIT?' '+del(ip,i):'')+'</td><td><select data-k="'+esc(x.id)+'" aria-label="'+esc(x.q)+'"'+(EDIT?' disabled':'')+'><option value=""></option><option>Yes</option><option>No</option></select></td></tr>'}).join('');
    var tb='<table><colgroup><col style="width:80%"><col></colgroup><tr><th>Check</th><th>Yes / No</th></tr>'+rows+'</table>'+add(ip,'a check');
-   h=EDIT?'<p>'+OPT+' '+T(p+'.title',b.title)+'</p>'+tb:'<details class="optb" data-sel="1"><summary>'+OPT+' '+md(b.title)+'</summary>'+tb+'</details>'}
- else if(b.t==='ticks'){h='<p>'+OPT+' '+T(p+'.text',b.text)+'</p><div class="chk">'+b.items.map(function(x,i){return EDIT?'<div class="edrow">'+T(ip+'.'+i+'.q',x.q)+del(ip,i)+'</div>':'<label><input type="checkbox" data-k="'+esc(x.id)+'"> '+md(x.q)+'</label>'}).join('')+'</div>'+add(ip,'a checkpoint')}
+   h='<p class="inst">'+T(p+'.title',b.title)+'</p>'+tb}
+ else if(b.t==='ticks'){h='<p class="inst">'+T(p+'.text',b.text)+'</p><div class="chk">'+b.items.map(function(x,i){return EDIT?'<div class="edrow">'+T(ip+'.'+i+'.q',x.q)+del(ip,i)+'</div>':'<label><input type="checkbox" data-k="'+esc(x.id)+'"> '+md(x.q)+'</label>'}).join('')+'</div>'+add(ip,'a checkpoint')}
  return h}
 function render(){var H='';
- if(EDIT)H+='<div class="edhelp"><b>You are editing the questions.</b> Click any blue-outlined text to change it. Use Remove and + Add to change the lists, and tick “optional” to move a question out of the core set. Wrap words in **two asterisks** to make them bold. Your edits are kept in this browser only. To make them live for everyone, press <b>Download questions.js</b>, replace the file of that name in the repository folder and push.</div>';
+ if(EDIT)H+='<div class="edhelp"><b>You are editing the questions.</b> Click any blue-outlined text to change it. To move a part of the form, drag it by its <b>⠿ Drag</b> handle and drop it on another part, in any section: a blue line shows where it will land. You can also use its ↑ and ↓ buttons. Use Remove and + Add to change the lists, and Wrap words in **two asterisks** for bold, *one asterisk* for italics, and write [words](https://address) for a link. The subjects in the drop-down and their dashboard links are listed at the bottom. Your edits are kept in this browser only. To make them live for everyone, press <b>Download questions.js</b>, replace the file of that name in the repository folder and push.</div>';
  else{H+='<div class="embed" id="emb" hidden>This form works best in its own tab, where saving and PDF creation are reliable. <a class="btn" id="newtab" target="_blank" rel="noopener">Open in a new tab ↗</a></div>';
   if(draft)H+='<div class="preview"><b>You are previewing your edited questions.</b> Other people still see the published version until the downloaded questions.js replaces the one in the repository. <a class="btn" href="#edit">Keep editing</a></div>'}
- F.sections.forEach(function(s,i){var p='sections.'+i;H+='<div class="sec"><h2>'+T(p+'.title',s.title)+'</h2>'+s.blocks.map(function(b,j){return block(b,p+'.blocks.'+j)}).join('')+'</div>'});
+ var LAB={dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
+ function dz(i,k){return F.sections[i].blocks.length?'':'<div class="dz" data-dz="'+i+'.'+k+'"><span>Empty section: drop a part here</span></div>'}
+ F.sections.forEach(function(s,i){var p='sections.'+i;
+  if(!EDIT){H+='<div class="sec"><h2>'+T(p+'.title',s.title)+'</h2>'+s.blocks.map(function(b,j){return block(b,p+'.blocks.'+j)}).join('')+'</div>';return}
+  H+='<div class="sec"><div class="secbar"><span class="blab">Section '+(i+1)+'</span><button type="button" class="mv" data-smv="'+i+'" data-d="-1"'+(i===0?' disabled':'')+' aria-label="Move section up">↑ Section up</button><button type="button" class="mv" data-smv="'+i+'" data-d="1"'+(i===F.sections.length-1?' disabled':'')+' aria-label="Move section down">↓ Section down</button></div><h2>'+T(p+'.title',s.title)+'</h2>'+dz(i,0)+
+   s.blocks.map(function(b,j){return '<div class="blk" data-b="'+i+'.'+j+'"><div class="blkbar"><span class="grip" draggable="true" data-drag="'+i+'.'+j+'" title="Drag to move this part">⠿ Drag</span><span class="blab">'+(LAB[b.t]||b.t)+'</span><button type="button" class="mv" data-mv="'+i+'.'+j+'" data-d="-1" aria-label="Move this part up">↑</button><button type="button" class="mv" data-mv="'+i+'.'+j+'" data-d="1" aria-label="Move this part down">↓</button></div>'+block(b,p+'.blocks.'+j)+'</div>'}).join('')+'</div>'});
  H+='<p class="note">'+T('footnote',F.footnote)+'</p>';
+ if(EDIT){F.subjects=F.subjects||[];H+='<div class="sec"><h2>Subjects and dashboard links</h2><p class="edlab">Each row is a subject in the drop-down, then the web address of its dashboard.</p>'+F.subjects.map(function(su,i){return '<div class="edrow">'+T('subjects.'+i+'.name',su.name)+T('subjects.'+i+'.link',su.link)+del('subjects',i)+'</div>'}).join('')+'<button type="button" class="add" data-add="subjects">+ Add a subject</button></div>'}
  if(!EDIT)H+='<p class="owner"><a href="#edit">Edit questions (for the form’s owner)</a></p>';
  app.innerHTML=H;document.getElementById('sub').innerHTML=EDIT?'<span class="ed" contenteditable="true" data-p="subtitle">'+esc(F.subtitle)+'</span>':md(F.subtitle);document.getElementById('yr').textContent=F.year;
  document.getElementById('bar').hidden=EDIT;document.getElementById('ebar').hidden=!EDIT;title()}
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
-function title(){var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
+function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
+ if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||''))d.innerHTML='<a class="btn" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a><a class="dashurl" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+esc(su.link)+'</a>';else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
+function title(){dash();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */
 function ref(path){var parts=path.split('.'),o=F;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];return [o,parts[parts.length-1]]}
@@ -106,14 +124,30 @@ document.getElementById('sub').addEventListener('input',function(e){if(EDIT&&e.t
 app.addEventListener('change',function(e){var t=e.target;if(EDIT&&t.hasAttribute('data-opt')){var it=getp(t.getAttribute('data-opt'));if(t.checked)it.optional=true;else delete it.optional;saveDraft();keep(render)}});
 app.addEventListener('click',function(e){var t=e.target;if(!EDIT||!t.closest)return;var b;
  if((b=t.closest('[data-del]'))){var arr=getp(b.getAttribute('data-del'));if(arr.length<=1){alert('A list needs at least one item. Change its wording instead.');return}arr.splice(+b.getAttribute('data-i'),1);saveDraft();keep(render)}
- else if((b=t.closest('[data-add]'))){var a=getp(b.getAttribute('data-add'));a.push(typeof a[0]==='string'?'New point':{id:newid(),q:'New question'});saveDraft();keep(render)}
+ else if((b=t.closest('[data-add]'))){var a=getp(b.getAttribute('data-add'));a.push(b.getAttribute('data-add')==='subjects'?{name:'New subject',link:''}:typeof a[0]==='string'?'New point':{id:newid(),q:'New question'});saveDraft();keep(render)}
+ else if((b=t.closest('[data-mv]'))){var a2=b.getAttribute('data-mv').split('.'),si=+a2[0],bi=+a2[1],d=+b.getAttribute('data-d'),n=F.sections[si].blocks.length;
+  if(d<0){if(bi>0)moveBlock(si,bi,si,bi-1);else if(si>0)moveBlock(si,bi,si-1,F.sections[si-1].blocks.length)}else{if(bi<n-1)moveBlock(si,bi,si,bi+2);else if(si<F.sections.length-1)moveBlock(si,bi,si+1,0)}}
+ else if((b=t.closest('[data-smv]'))){var i2=+b.getAttribute('data-smv'),j2=i2+ +b.getAttribute('data-d');if(j2>=0&&j2<F.sections.length){var sx=F.sections.splice(i2,1)[0];F.sections.splice(j2,0,sx);saveDraft();keep(render)}}
  else if((b=t.closest('[data-rows]'))){var blk=getp(b.getAttribute('data-rows'));blk.rows=Math.max(1,Math.min(12,blk.rows+ +b.getAttribute('data-d')));saveDraft();keep(render)}});
+function moveBlock(si,bi,ti,tk){var b=F.sections[si].blocks.splice(bi,1)[0];if(si===ti&&bi<tk)tk--;F.sections[ti].blocks.splice(tk,0,b);saveDraft();keep(render);flash(ti,tk)}
+function flash(ti,tk){var el=document.querySelector('.blk[data-b="'+ti+'.'+tk+'"]');if(el){el.classList.add('moved');setTimeout(function(){el.classList.remove('moved')},1200)}}
+var dragSrc=null;
+app.addEventListener('dragstart',function(e){var g=e.target.closest&&e.target.closest('[data-drag]');if(!EDIT||!g)return;dragSrc=g.getAttribute('data-drag');try{e.dataTransfer.setData('text/plain',dragSrc);e.dataTransfer.effectAllowed='move';var bl=g.closest('.blk');e.dataTransfer.setDragImage(bl,20,14)}catch(x){}setTimeout(function(){document.body.classList.add('dragging')},0)});
+app.addEventListener('dragend',function(){dragSrc=null;document.body.classList.remove('dragging');clearOver()});
+function clearOver(){$all('.over,.ot,.ob').forEach(function(x){x.classList.remove('over','ot','ob')})}
+function target(e){var d=e.target.closest&&e.target.closest('.dz');if(d){var t=d.getAttribute('data-dz').split('.');return {el:d,cls:'over',si:+t[0],k:+t[1]}}
+ var bl=e.target.closest&&e.target.closest('.blk');if(!bl)return null;var r=bl.getBoundingClientRect(),top=e.clientY<r.top+r.height/2,x=bl.getAttribute('data-b').split('.');return {el:bl,cls:top?'ot':'ob',si:+x[0],k:+x[1]+(top?0:1)}}
+app.addEventListener('dragover',function(e){if(!dragSrc)return;var t=target(e);if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';clearOver();t.el.classList.add(t.cls)});
+app.addEventListener('drop',function(e){if(!dragSrc)return;var t=target(e);if(!t)return;e.preventDefault();var s=dragSrc.split('.');dragSrc=null;document.body.classList.remove('dragging');clearOver();moveBlock(+s[0],+s[1],t.si,t.k)});
 function keep(fn){var y=window.scrollY;fn();window.scrollTo(0,y)}
-document.getElementById('edl').onclick=function(){var head='// Questions and wording for the HSC results analysis form.\n// The safest way to change this file is on the form itself: open the form, scroll to the bottom,\n// choose "Edit questions", make your changes and press "Download questions.js". Then replace this file.\n// If you edit by hand: change only the text inside the quotation marks, keep every "id" as it is\n// (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold.\nwindow.HSC_FORM = ';
- var b=new Blob([head+JSON.stringify(F,null,1)+';\n'],{type:'text/javascript'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='questions.js';document.body.appendChild(a);a.click();a.remove();document.getElementById('estatus').textContent='questions.js downloaded. Replace the file in the repository folder and push.'};
-document.getElementById('edone').onclick=function(){location.hash=''};
+function fileText(){var head='// Questions and wording for the HSC results analysis form.\n// The safest way to change this file is on the form itself: open the form, scroll to the bottom,\n// choose "Edit questions", make your changes and press "Download questions.js". Then replace this file.\n// If you edit by hand: change only the text inside the quotation marks, keep every "id" as it is\n// (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold.\nwindow.HSC_FORM = ';
+ return head+JSON.stringify(F,null,1)+';\n'}
+document.getElementById('edl').onclick=function(){var b=new Blob([fileText()],{type:'text/javascript'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='questions.js';document.body.appendChild(a);a.click();a.remove();document.getElementById('estatus').textContent='questions.js downloaded. Replace the file in the repository folder and push.'};
+document.getElementById('ecopy').onclick=function(){var t=fileText(),es=document.getElementById('estatus');function shown(){var box=document.getElementById('ecopybox');box.hidden=false;box.value=t;box.focus();box.select();es.textContent='Copying is blocked here. The file text is selected below: copy it with Ctrl+C or Cmd+C.'}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){es.textContent='File text copied. Paste it to Claude, or over the contents of questions.js.'},shown);else shown()};
+document.getElementById('edone').onclick=function(){location.hash=window.HSC_PANEL?'#form':''};
 document.getElementById('ediscard').onclick=function(){if(!confirm('Discard your edits and go back to the published questions?'))return;try{localStorage.removeItem(DKEY)}catch(e){}draft=null;F=JSON.parse(JSON.stringify(PUB));location.hash='';start()};
-window.addEventListener('hashchange',function(){EDIT=location.hash==='#edit';start();window.scrollTo(0,0)});
+window.addEventListener('hashchange',function(){EDIT=isEdit();start();window.scrollTo(0,0)});
 
 /* ---------- answers ---------- */
 var D={},IM={},st=document.getElementById('status'),timer;
@@ -138,8 +172,8 @@ function wire(){$all('.chart').forEach(function(c){var fi=c.querySelector('input
  c.addEventListener('paste',function(e){var it=(e.clipboardData||{}).items||[];for(var i=0;i<it.length;i++)if(it[i].kind==='file'){e.preventDefault();take(c,it[i].getAsFile());return}});
  c.addEventListener('dragover',function(e){e.preventDefault();c.classList.add('drag')});c.addEventListener('dragleave',function(){c.classList.remove('drag')});
  c.addEventListener('drop',function(e){e.preventDefault();c.classList.remove('drag');take(c,e.dataTransfer.files[0])})});
- if(!EDIT&&window.self!==window.top){var e=document.getElementById('emb');e.hidden=false;document.getElementById('newtab').href=location.href.split('#')[0]}}
-document.addEventListener('input',function(e){if(!EDIT&&!e.target.matches('.ed'))later()});document.addEventListener('change',function(e){if(!EDIT&&e.target.id!=='hideopt'&&e.target.id!=='fload')later()});
+ var framed=window.self!==window.top;if(window.HSC_GAS){try{framed=window.parent.parent!==window.top}catch(x){framed=true}}if(!EDIT&&framed){var e=document.getElementById('emb');e.hidden=false;document.getElementById('newtab').href=window.HSC_APPURL||location.href.split('#')[0]}}
+document.addEventListener('input',function(e){if(!EDIT&&!e.target.matches('.ed'))later()});document.addEventListener('change',function(e){if(!EDIT&&e.target.matches&&e.target.matches('[data-k=subject]'))title();if(!EDIT&&e.target.id!=='hideopt'&&e.target.id!=='fload')later()});
 document.addEventListener('paste',function(e){var t=e.target.closest&&e.target.closest('.f,.ed');if(!t)return;e.preventDefault();var s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
 function start(){render();wire();if(EDIT)return;try{var raw=localStorage.getItem(KEY);apply(JSON.parse(raw||'null'));if(raw)say('Earlier answers restored from this browser')}catch(e){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}marks()}
 start();

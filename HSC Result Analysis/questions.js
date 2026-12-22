@@ -2,12 +2,267 @@
 // The safest way to change this file is on the form itself: open the form, scroll to the bottom,
 // choose "Edit questions", make your changes and press "Download questions.js". Then replace this file.
 // If you edit by hand: change only the text inside the quotation marks, keep every "id" as it is
-// (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold.
+// (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold, *one asterisk* for italics, and [words](https://address) for a link.
+// "subjects" lists the subjects in the drop-down and the link to each subject's dashboard.
 window.HSC_FORM = {
  "title": "HSC results analysis",
  "year": "2026",
  "subtitle": "Dashboard questions, question-by-question analysis and a 2027 goal · Sydney Secondary College Blackwattle Bay",
- "footnote": "Completed with the HSC results analysis form, Sydney Secondary College Blackwattle Bay. Core questions are the minimum for one meeting; optional questions go deeper. Figures from the Results Analysis report are built from question means and are not NESA figures.",
+ "footnote": "Completed with the HSC results analysis form, Sydney Secondary College Blackwattle Bay. Figures from the BWB Subject Analysis report are built from question means and are not NESA figures.",
+ "subjects": [
+  {
+   "name": "Aboriginal Studies",
+   "link": "https://drive.google.com/file/d/1NBiwvSjzSya9nDHvlBao2nFAUo_tVDBH/view"
+  },
+  {
+   "name": "Ancient History",
+   "link": "https://drive.google.com/file/d/1dnJoNzBbOHpgmUvgiPR6JgdI3M51ZwRE/view"
+  },
+  {
+   "name": "Automotive",
+   "link": "https://drive.google.com/file/d/1bGJK4Y3MVIcMqn-IKfZRhugjKyqRmIru/view"
+  },
+  {
+   "name": "Biology",
+   "link": "https://drive.google.com/file/d/1ZPqqM627pFxLZGXsOM5KQdf_Knqrelgx/view"
+  },
+  {
+   "name": "Business Services",
+   "link": "https://drive.google.com/file/d/18OYLAq8P6UdH5amg8YYd9bZgGb7mKlEa/view"
+  },
+  {
+   "name": "Business Studies",
+   "link": "https://drive.google.com/file/d/1dES_5LDfmPOvcNXJSDy03sKMcCts6RDY/view"
+  },
+  {
+   "name": "Chemistry",
+   "link": "https://drive.google.com/file/d/18PXwjcO_ZIRTJoTbUT574FranrMfwJl-/view"
+  },
+  {
+   "name": "Chinese and Literature",
+   "link": "https://drive.google.com/file/d/1MR61UpViGc9q2ZUHwzKaKlYrK-74C4U7/view"
+  },
+  {
+   "name": "Community and Family Studies",
+   "link": "https://drive.google.com/file/d/1-zsQzXfdgi9Q2HqfeLXY5ofejsEZmdrZ/view"
+  },
+  {
+   "name": "Construction",
+   "link": "https://drive.google.com/file/d/1LuAGXZLlL29fMGig9MPPfxJe5mZ5WA_p/view"
+  },
+  {
+   "name": "Design and Technology",
+   "link": "https://drive.google.com/file/d/1cB2xfQtZ6ZZJaWtkEATIiN8hm0_z3d8m/view"
+  },
+  {
+   "name": "Drama",
+   "link": "https://drive.google.com/file/d/1aqkSWKX-7fD_yop0XI3vrH6Tz80TlkSN/view"
+  },
+  {
+   "name": "Earth and Environmental Science",
+   "link": "https://drive.google.com/file/d/1Cxhh0Ijva1HQ3nlj8j2UJ0002P56QrAm/view"
+  },
+  {
+   "name": "Economics",
+   "link": "https://drive.google.com/file/d/1IVMSOXIrnPby1yd8qYyaBN6Z6nvi_7E9/view"
+  },
+  {
+   "name": "Electrotechnology",
+   "link": "https://drive.google.com/file/d/1fnHXqjBhtD7PhhIW6csOOT9TuzQBb4uV/view"
+  },
+  {
+   "name": "Engineering Studies",
+   "link": "https://drive.google.com/file/d/1y4wl-m-J9NsDeCVr6ufYTkzeJRU3NDSw/view"
+  },
+  {
+   "name": "English Advanced",
+   "link": "https://drive.google.com/file/d/1QZ6Ua3kQnesIFX6vGa1ENVbRVV2KehbA/view"
+  },
+  {
+   "name": "English Extension 1",
+   "link": "https://drive.google.com/file/d/1qB-AouoKh_mxXRgozHmvsoFhzecZiJV6/view"
+  },
+  {
+   "name": "English Extension 2",
+   "link": "https://drive.google.com/file/d/1MCsAiW4pQESdKKb9_jFW2rRYE6qPT8Kj/view"
+  },
+  {
+   "name": "English Standard",
+   "link": "https://drive.google.com/file/d/1x5KEuITCDgyyO-YT0D2Yt5ODkqw7d4Ug/view"
+  },
+  {
+   "name": "English Studies",
+   "link": "https://drive.google.com/file/d/1XHnr2ErRouGrgnUYTeXGiGyrSnVo4rMA/view"
+  },
+  {
+   "name": "English as an Additional Language or Dialect",
+   "link": "https://drive.google.com/file/d/1UKJue2JALKsRHTJY3xnOWTr2F5M5LlxR/view"
+  },
+  {
+   "name": "Enterprise Computing",
+   "link": "https://drive.google.com/file/d/1SlZYnNqA8QnG1oo1MUatWEek_iMF6MUj/view"
+  },
+  {
+   "name": "Entertainment Industry",
+   "link": "https://drive.google.com/file/d/1KRmg7yCOQ1pV8-buOtTP7Z090bakzZPD/view"
+  },
+  {
+   "name": "Food Technology",
+   "link": "https://drive.google.com/file/d/1kf-FVGtaUR8IKzydel5sERAhWNnzmkW6/view"
+  },
+  {
+   "name": "French Beginners",
+   "link": "https://drive.google.com/file/d/1cJ6hEpk59ufaayDfiOt96fMcpY7swoG8/view"
+  },
+  {
+   "name": "French Continuers",
+   "link": "https://drive.google.com/file/d/1eDEouyDCBXS3iCqD2i4HPJihprWu2RBj/view"
+  },
+  {
+   "name": "Geography",
+   "link": "https://drive.google.com/file/d/1qw8m3G8o_-ARgWJGFFlSPSc8Y6uJJWho/view"
+  },
+  {
+   "name": "German Continuers",
+   "link": "https://drive.google.com/file/d/1zOpLLVSlQ5b6CY0T5L19tnBJc5ElSjts/view"
+  },
+  {
+   "name": "Health and Movement Science",
+   "link": "https://drive.google.com/file/d/1G4UbaoS2sjBEAMVrqIYtWix8xEnC8E7M/view"
+  },
+  {
+   "name": "History Extension",
+   "link": "https://drive.google.com/file/d/1pftlB4lgu1vcqrph1aRW2NfTnYz7nhEx/view"
+  },
+  {
+   "name": "Hospitality (Kitchen Operations and Cookery)",
+   "link": "https://drive.google.com/file/d/1RNA4vrd1qdqO5M94ODtyGHk_dDhr7f7W/view"
+  },
+  {
+   "name": "Human Services",
+   "link": "https://drive.google.com/file/d/1pY5irW8-lX7_NmSfsjMapgIbQD_HiITa/view"
+  },
+  {
+   "name": "Hungarian Continuers",
+   "link": "https://drive.google.com/file/d/1nfuUSnOgiCr-99RBmS5KbjOUOn0OHr4G/view"
+  },
+  {
+   "name": "Industrial Technology",
+   "link": "https://drive.google.com/file/d/1bMkm3885YuCOQYPLf9WqpNlsiqXQIbsi/view"
+  },
+  {
+   "name": "Investigating Science",
+   "link": "https://drive.google.com/file/d/17sS2uWhxvwq8Z7d9DnQUAm8DGQG7pavF/view"
+  },
+  {
+   "name": "Italian Beginners",
+   "link": "https://drive.google.com/file/d/1c2nJGj1bhyXfoLAI04Va8NCBLa0FD32y/view"
+  },
+  {
+   "name": "Italian Continuers",
+   "link": "https://drive.google.com/file/d/1i_4cLsAGLira5ikjA25WrexnWqSBAJVq/view"
+  },
+  {
+   "name": "Japanese Beginners",
+   "link": "https://drive.google.com/file/d/1gTJh_ppLWpTCKukq9iZR07lbp7Gi7K7N/view"
+  },
+  {
+   "name": "Japanese Continuers",
+   "link": "https://drive.google.com/file/d/1_C3Kf9TCJ1zRuScwLOGt6bFluyV5gHzd/view"
+  },
+  {
+   "name": "Japanese in Context",
+   "link": "https://drive.google.com/file/d/1QfZ85IG4iTjIXI7ZF_-SZtenj13MKOXY/view"
+  },
+  {
+   "name": "Korean Continuers",
+   "link": "https://drive.google.com/file/d/1xahAPsMtXnjAZaYpiNaGXsdV_7k6Mky0/view"
+  },
+  {
+   "name": "Legal Studies",
+   "link": "https://drive.google.com/file/d/1xE0tES-_hxGlBgT419nIE6m7dPqWvxYn/view"
+  },
+  {
+   "name": "Mathematics Advanced",
+   "link": "https://drive.google.com/file/d/1EMWdgv05dCY13bLZwM9TohJ9uc-fgcHa/view"
+  },
+  {
+   "name": "Mathematics Extension 1",
+   "link": "https://drive.google.com/file/d/1j-YtHCQlIiB6RD-kUlzXMXh31q_2v5qD/view"
+  },
+  {
+   "name": "Mathematics Extension 2",
+   "link": "https://drive.google.com/file/d/16vMaFDWzjA0bGGpCdTAr6a8pMiRFfyI8/view"
+  },
+  {
+   "name": "Mathematics Standard 1",
+   "link": "https://drive.google.com/file/d/1ld6m0MUQCqtwbBMWcnaJ752s-h8yVxgg/view"
+  },
+  {
+   "name": "Mathematics Standard 2",
+   "link": "https://drive.google.com/file/d/1fYAONGncJsQnNPl8tgGNBhrbOaZ-gRjS/view"
+  },
+  {
+   "name": "Modern History",
+   "link": "https://drive.google.com/file/d/1PUIQlrtNKAp6sUaWtcGDFPW5u_DY4Lf_/view"
+  },
+  {
+   "name": "Music 1",
+   "link": "https://drive.google.com/file/d/13vy-VmL2EtzhpuOJbCSnYLY7ZrUFsm-u/view"
+  },
+  {
+   "name": "Music 2",
+   "link": "https://drive.google.com/file/d/1q_-bwQwXmMTZLoDwIxP7f8iePazPe_Du/view"
+  },
+  {
+   "name": "Music Extension",
+   "link": "https://drive.google.com/file/d/1Aydbe6oL9qgVN-vX7YEXX-n5OVi4W5lL/view"
+  },
+  {
+   "name": "Physics",
+   "link": "https://drive.google.com/file/d/1I7VZ5TjwMa5UHqI0tXTNLrltVLhB8Rd5/view"
+  },
+  {
+   "name": "Portuguese Continuers",
+   "link": "https://drive.google.com/file/d/1j7DtOKzi3z2oXx94CDZLIxaEL86zRdWq/view"
+  },
+  {
+   "name": "Science Extension",
+   "link": "https://drive.google.com/file/d/1LUdFs0ECEFtBeWw51s8-6mzBDxyNVp-A/view"
+  },
+  {
+   "name": "Society and Culture",
+   "link": "https://drive.google.com/file/d/1mQ4qRdQUi7J3ct0LKmiNjdWs4V_NFXTJ/view"
+  },
+  {
+   "name": "Software Engineering",
+   "link": "https://drive.google.com/file/d/1Dq80EYTCoD61fc76iJ3KUi4aVaqRG7tt/view"
+  },
+  {
+   "name": "Spanish Continuers",
+   "link": "https://drive.google.com/file/d/1bW9nFZMMq8kUM6mkoMiMcQ315cOUYJ_U/view"
+  },
+  {
+   "name": "Spanish Extension",
+   "link": "https://drive.google.com/file/d/1vajUIc19QP2lMjUrf8Tj8sa1U1FN3TTg/view"
+  },
+  {
+   "name": "Studies of Religion II",
+   "link": "https://drive.google.com/file/d/1algquH1ESF9DXbM35f7vHJcu7V_Q4B18/view"
+  },
+  {
+   "name": "Tamil Continuers",
+   "link": "https://drive.google.com/file/d/1Ztbr5z4bKvGgS9lyBViZRu4ULvd6Hfc2/view"
+  },
+  {
+   "name": "Textiles and Design",
+   "link": "https://drive.google.com/file/d/1vB8ftgXXaBXmEuUW-va0SyCM-1oowrc0/view"
+  },
+  {
+   "name": "Visual Arts",
+   "link": "https://drive.google.com/file/d/1wVG2Km035KtHpUJbFkauJPFIoUxwV6Qb/view"
+  }
+ ],
  "sections": [
   {
    "title": "2026 at a glance",
@@ -18,7 +273,7 @@ window.HSC_FORM = {
       {
        "id": "subject",
        "label": "Subject",
-       "ph": "for example Business Studies"
+       "type": "subject"
       },
       {
        "id": "faculty",
@@ -27,23 +282,84 @@ window.HSC_FORM = {
       {
        "id": "date",
        "label": "Meeting date"
-      },
-      {
-       "id": "facil",
-       "label": "Facilitator"
-      },
-      {
-       "id": "rec",
-       "label": "Recorder"
       }
      ]
+    }
+   ]
+  },
+  {
+   "title": "How to use this form",
+   "blocks": [
+    {
+     "t": "text",
+     "text": "This form turns your 2026 results into one goal for 2027 and two or three actions. It draws on two sources: the **Graham Wright dashboard** (scores, bands, individual students and the assessment program) and the subject’s **2026 BWB Subject Analysis report** (every examination question against the state)."
+    },
+    {
+     "t": "bullets",
+     "items": [
+      "**Before the analysis,** each teacher completes the predictions alone.",
+      "**Two rules:** describe what the data shows before explaining why, and finish with one goal, not five.",
+      "**Small cohorts:** with fewer than 10 students, treat every figure as a description of one year, not a trend.",
+      "**Saving:** your answers are kept in this browser as you type. Nothing is sent anywhere. Use **Save progress file** to move your work to another computer or share it with a colleague, and **Create PDF** when you finish."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Before the analysis: predict",
+   "blocks": [
+    {
+     "t": "core",
+     "text": "Write your answers before opening the dashboard or the report. Surprises are where to look first."
+    },
+    {
+     "t": "qa",
+     "items": [
+      {
+       "id": "r01",
+       "q": "Was our cohort ahead of or behind the state, and by about how many marks?"
+      },
+      {
+       "id": "r02",
+       "q": "Which topic or section will be our strongest against the state?"
+      },
+      {
+       "id": "r03",
+       "q": "Which question or skill will be our weakest?"
+      },
+      {
+       "id": "r04",
+       "q": "Which teaching choice from this year do we expect to have made the biggest difference?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Using Graham Wright’s Data",
+   "blocks": [
+    {
+     "t": "dashlink",
+     "text": "Open the {subject} dashboard",
+     "choose": "Choose your subject at the top of the form to see the link to its dashboard.",
+     "missing": "No dashboard link has been added for {subject} yet."
+    }
+   ]
+  },
+  {
+   "title": "Part 1: Overall achievement (Graham Wright dashboard)",
+   "blocks": [
+    {
+     "t": "text",
+     "style": "screen",
+     "text": "Each heading names a chart and the dashboard tab it sits on. Add only the charts that support your analysis, not all of them."
     },
     {
      "t": "meta",
      "fields": [
       {
        "id": "students",
-       "label": "Students"
+       "label": "Students in the cohort"
       },
       {
        "id": "male",
@@ -78,91 +394,23 @@ window.HSC_FORM = {
        "label": "NSW Indicative ATAR Avg"
       }
      ]
-    }
-   ]
-  },
-  {
-   "title": "How to use this form",
-   "blocks": [
-    {
-     "t": "text",
-     "text": "This form turns your 2026 results into one goal for 2027 and two or three actions. It draws on two sources: the **Subject Dashboard** (scores, bands, individual students and the assessment program) and the subject’s **2026 Results Analysis report** (every examination question against the state)."
-    },
-    {
-     "t": "bullets",
-     "items": [
-      "**Core** questions take one faculty meeting of about 60 minutes. Answer these first.",
-      "**Optional** questions go deeper. Open them where a core answer surprises you, or in a second meeting.",
-      "**Before the meeting,** each teacher completes the predictions alone.",
-      "**Two rules:** describe what the data shows before explaining why, and finish with one goal, not five.",
-      "**Small cohorts:** with fewer than 10 students, treat every figure as a description of one year, not a trend.",
-      "**Saving:** your answers are kept in this browser as you type. Nothing is sent anywhere. Use **Save progress file** to move your work to another computer or share it with a colleague, and **Create PDF** when you finish."
-     ]
-    }
-   ]
-  },
-  {
-   "title": "Before the meeting: predict",
-   "blocks": [
-    {
-     "t": "core",
-     "text": "Write your answers before opening the dashboard or the report. Surprises are where to look first."
-    },
-    {
-     "t": "qa",
-     "items": [
-      {
-       "id": "q01",
-       "q": "Was our cohort ahead of or behind the state, and by about how many marks?"
-      },
-      {
-       "id": "q02",
-       "q": "Which topic or section will be our strongest against the state?"
-      },
-      {
-       "id": "q03",
-       "q": "Which question or skill will be our weakest?"
-      },
-      {
-       "id": "q04",
-       "q": "Which teaching choice from this year do I expect made the biggest difference?"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "title": "Using Graham Wright’s Data",
-   "blocks": []
-  },
-  {
-   "title": "Part 1: Overall achievement (Subject Dashboard)",
-   "blocks": [
-    {
-     "t": "core",
-     "text": "All questions in Part 1 are core."
-    },
-    {
-     "t": "text",
-     "style": "screen",
-     "text": "Each heading names a chart and the dashboard tab it sits on. Add the charts that carry your argument, rather than all of them."
     },
     {
      "t": "chart",
      "id": "c0",
      "name": "HSC scores and bands",
-     "where": "(Achievement tab of the Subject Dashboard)",
-     "lead": "What is the spread of HSC and Indicative ATAR scores, how does it sit against NSW, and are there discernible differences according to gender?"
+     "where": "(Achievement tab of the Graham Wright dashboard)",
+     "lead": "What is the spread of HSC scores, how does it sit against NSW, and are there discernible differences according to gender?"
     },
     {
      "t": "qa",
      "items": [
       {
-       "id": "q05",
+       "id": "r05",
        "q": "Is the spread of HSC scores what you would expect of the cohort?"
       },
       {
-       "id": "q06",
+       "id": "r06",
        "q": "Are the highest HSC scores as high as you’d hoped and expected?"
       }
      ]
@@ -171,54 +419,22 @@ window.HSC_FORM = {
      "t": "chart",
      "id": "c1",
      "name": "Band achievement against NSW",
-     "where": "(Achievement tab of the Subject Dashboard)",
+     "where": "(Achievement tab of the Graham Wright dashboard)",
      "lead": "How did band achievement in this subject compare to NSW overall?"
     },
     {
      "t": "chart",
      "id": "c2",
      "name": "Band achievement against NSW over time",
-     "where": "(Over Time tab of the Subject Dashboard)",
-     "lead": "Is band achievement for this cohort what we would expect, how does that compare to recent years, and how does it sit against NSW?"
+     "where": "(Over Time tab of the Graham Wright dashboard)",
+     "lead": "Is band achievement for this cohort what we would expect, how does that compare to 2024 & 2025, and how does it sit against NSW?"
     },
     {
      "t": "qa",
      "items": [
       {
-       "id": "q07",
+       "id": "r07",
        "q": "Does band achievement in 2026 match with your expectations of how students could have achieved?"
-      }
-     ]
-    },
-    {
-     "t": "chart",
-     "id": "c3",
-     "name": "Each student’s subject spread (the yellow dot chart)",
-     "where": "(Students tab of the Subject Dashboard)",
-     "lead": "How well are students served in this subject compared to their others?"
-    },
-    {
-     "t": "text",
-     "text": "How well were students served in this subject in 2026? How well were students served if they were higher achievers, middle achievers and lower achievers (if these groupings make sense for this cohort), and would you like to see improvement for any of them?"
-    },
-    {
-     "t": "qa",
-     "items": [
-      {
-       "id": "q08",
-       "q": "How well were students served in general:"
-      },
-      {
-       "id": "q09",
-       "q": "Higher achievers:"
-      },
-      {
-       "id": "q10",
-       "q": "Middle achievers:"
-      },
-      {
-       "id": "q11",
-       "q": "Lower achievers:"
       }
      ]
     },
@@ -226,27 +442,43 @@ window.HSC_FORM = {
      "t": "chart",
      "id": "c4",
      "name": "School assessment against the HSC exam",
-     "where": "(Assessment tab of the Subject Dashboard)",
+     "where": "(Assessment tab of the Graham Wright dashboard)",
      "lead": ""
     },
     {
      "t": "qa",
      "items": [
       {
-       "id": "q12",
-       "q": "How accurate a predictor of HSC exam achievement was the assessment program? Are you happy with where this is at? If you would like to see improvement, what might be helpful to consider?"
+       "id": "r08",
+       "q": "What proportion of students were above the solid black line?"
+      },
+      {
+       "id": "r09",
+       "q": "What proportion of students were below the solid black line?"
+      },
+      {
+       "id": "r10",
+       "q": "Were there any students who were outliers, and do we know the reason?"
+      },
+      {
+       "id": "r11",
+       "q": "How accurate a predictor of HSC exam achievement was the assessment program? (How close was the correlation to 1?)"
+      },
+      {
+       "id": "r12",
+       "q": "Are you happy with where this is at? If you would like to see improvement, what might be helpful to consider?"
       }
      ]
     }
    ]
   },
   {
-   "title": "Part 2: Question by question (Results Analysis report)",
+   "title": "Part 2: Question by question (BWB Subject Analysis report)",
    "blocks": [
     {
      "t": "text",
      "style": "note",
-     "text": "Use the subject’s 2026 Results Analysis report. It shows the school and state mean for every question. It does not show individual students, classes or which options were chosen."
+     "text": "Use the subject’s 2026 BWB Subject Analysis report. It shows the school and state mean for every question. It does not show individual students, classes or which options were chosen."
     },
     {
      "t": "heading",
@@ -255,7 +487,7 @@ window.HSC_FORM = {
     },
     {
      "t": "core",
-     "text": "Complete the sentence. The estimated mean is built from question means and is not a NESA figure."
+     "text": "Complete the sentence."
     },
     {
      "t": "box",
@@ -265,63 +497,57 @@ window.HSC_FORM = {
      "ph": "Write your headline sentence"
     },
     {
-     "t": "optional",
-     "title": "Go deeper",
+     "t": "qa",
      "items": [
       {
-       "id": "q13",
+       "id": "r13",
        "q": "Is the gap spread across the paper, or concentrated in one or two questions? If you removed the largest gap, would the headline change?"
       },
       {
-       "id": "q14",
+       "id": "r14",
        "q": "Which section is furthest from the state, in either direction?"
-      },
-      {
-       "id": "q15",
-       "q": "Does this headline agree with the HSC scores and bands in Part 1?"
       }
      ]
     },
     {
      "t": "heading",
-     "text": "Where marks were won",
+     "text": "Where marks were gained",
      "note": "(the strengths in the summary and the green rows of the every-question table)"
     },
     {
      "t": "core",
-     "text": "Answer both."
+     "text": "Use the “Results by section” part of the report."
     },
     {
      "t": "qa",
      "items": [
       {
-       "id": "q16",
+       "id": "r15",
        "q": "Which questions or parts were furthest ahead of the state? What do they share: topic, skill, question type or outcome?"
       },
       {
-       "id": "q17",
-       "q": "Which one practice must we protect in 2027 because it is working? Name the task, resource, unit order or routine."
-      }
-     ]
-    },
-    {
-     "t": "optional",
-     "title": "Go deeper",
-     "items": [
-      {
-       "id": "q18",
-       "q": "Was the state also high on these questions? If so, the question was easy for everyone and our lead is smaller than it looks."
-      },
-      {
-       "id": "q19",
-       "q": "Is there a question we expected to be a strength that was only level with the state?"
+       "id": "r16",
+       "q": "Which one practice must we protect in 2027 because it is working? Identify the task, resource, unit order or routine which might have contributed to this success (for example Reading for understanding, ERICA, completing one topic before another, a new or revised assessment task)."
       }
      ]
     },
     {
      "t": "heading",
-     "text": "Where marks were lost",
+     "text": "Every question against the state",
      "note": "(the problem-question pages, the red and orange rows, and the patterns pages)"
+    },
+    {
+     "t": "qa",
+     "items": [
+      {
+       "id": "r17",
+       "q": "Was the state also high on these questions? If so, the question was easy for everyone and our lead is smaller than it looks."
+      },
+      {
+       "id": "r18",
+       "q": "Is there a question we expected to be a strength, but turned out to only be equal with the state?"
+      }
+     ]
     },
     {
      "t": "core",
@@ -345,68 +571,71 @@ window.HSC_FORM = {
      ]
     },
     {
-     "t": "optional",
-     "title": "Go deeper",
+     "t": "heading",
+     "text": "Patterns across the paper",
+     "note": "(if your report includes these sections)"
+    },
+    {
+     "t": "text",
+     "text": "**Topic**"
+    },
+    {
+     "t": "qa",
      "items": [
       {
-       "id": "q20",
-       "q": "Do the weakest questions share a topic, a skill, a question type, a command verb or an outcome?"
+       "id": "r19",
+       "q": "Which topic has the greatest positive gap between the school and state achievement?"
       },
       {
-       "id": "q21",
-       "q": "Is each weakness one of knowledge (content not known), skill (calculation, reading a source, comparison), technique (not answering the verb) or question wording?"
-      },
-      {
-       "id": "q22",
-       "q": "The report’s “likely error” lines and next steps are inferences from means, not from student answers. Which do you agree with, and which do you doubt?"
-      },
-      {
-       "id": "q23",
-       "q": "Does the trends report show the same topic, verb or question type behind the state in earlier years?"
+       "id": "r20",
+       "q": "Which topic has the *smallest positive, equal or negative gap* between the school and state achievement?"
       }
      ]
     },
     {
-     "t": "heading",
-     "text": "How far can we trust the numbers?",
-     "note": ""
+     "t": "text",
+     "text": "**NESA outcome**"
     },
     {
-     "t": "core",
-     "text": "Check each finding you want to act on. A single gap on a single question is a prompt to look, not a finding."
-    },
-    {
-     "t": "table",
-     "id": "trust",
-     "head": [
-      "Finding we want to act on",
-      "Cohort or group size",
-      "Seen in other questions or years?",
-      "Confidence (low / medium / high)"
-     ],
-     "rows": 2,
-     "widths": [
-      40,
-      18,
-      22,
-      20
+     "t": "qa",
+     "items": [
+      {
+       "id": "r21",
+       "q": "Which outcome has the greatest positive gap between the school and state achievement?"
+      },
+      {
+       "id": "r22",
+       "q": "Which outcome has the *smallest positive, equal or negative gap* between the school and state achievement?"
+      }
      ]
     },
     {
-     "t": "optional",
-     "title": "Go deeper",
+     "t": "text",
+     "text": "**Type of question**"
+    },
+    {
+     "t": "qa",
      "items": [
       {
-       "id": "q24",
-       "q": "One student is about 100 divided by the cohort size, in percentage points, on a one-mark question. How much would one or two students change this finding?"
+       "id": "r23",
+       "q": "Which type of question has the greatest positive gap between the school and state achievement?"
       },
       {
-       "id": "q25",
-       "q": "For optional questions, the state figure is for state students who chose the same question. Does that change how we read the gap?"
+       "id": "r24",
+       "q": "Which type of question has the *smallest positive, equal or negative gap* between the school and state achievement?"
+      }
+     ]
+    },
+    {
+     "t": "qa",
+     "items": [
+      {
+       "id": "r25",
+       "q": "To what extent do the weakest questions share a topic, a skill, a question type, a command verb or an outcome?"
       },
       {
-       "id": "q26",
-       "q": "What would class-level results or student scripts tell us that the dashboard and the report cannot?"
+       "id": "r26",
+       "q": "What might be contributing to the weakness? Is each weakness one of knowledge (content not known), skill (calculation, reading a source, comparison), technique (not answering the verb) or question wording?"
       }
      ]
     },
@@ -417,13 +646,13 @@ window.HSC_FORM = {
     },
     {
      "t": "core",
-     "text": "Treat each explanation as a hypothesis to test. Keep the ones the faculty can change and park the rest."
+     "text": "This section uses the data from the report as a whole and faculty discussion. Use the prompting questions to help create a number of possible explanations to test. Keep the ones where the faculty could implement change and discard the rest."
     },
     {
      "t": "table",
      "id": "why",
      "head": [
-      "Hypothesis",
+      "Explanation",
       "Could we change it?",
       "How we would test it"
      ],
@@ -435,31 +664,30 @@ window.HSC_FORM = {
      ]
     },
     {
-     "t": "optional",
-     "title": "Prompts for hypotheses",
+     "t": "text",
+     "text": "**Prompts for explanations**"
+    },
+    {
+     "t": "qa",
      "items": [
       {
-       "id": "q27",
+       "id": "r27",
        "q": "Teaching and sequence: when was the weakest topic taught, how long did it get, and how often was it revisited?"
       },
       {
-       "id": "q28",
+       "id": "r28",
        "q": "Practice: how often did students practise the question type that went badly, timed and with feedback against the marking guidelines?"
       },
       {
-       "id": "q29",
-       "q": "Assessment: do our school tasks use the same command terms, mark values and stimulus types as the HSC paper? (See the assessment chart in Part 1.)"
+       "id": "r29",
+       "q": "Assessment: do our school tasks use the same command terms, mark values and stimulus types as the HSC paper?"
       },
       {
-       "id": "q30",
+       "id": "r30",
        "q": "Syllabus: is the weak content new, changed or heavily skills-based, and did we adjust for it?"
       },
       {
-       "id": "q31",
-       "q": "Students: did one group (a class, a course pattern, attendance) account for most of the gap?"
-      },
-      {
-       "id": "q32",
+       "id": "r31",
        "q": "Luck of the paper: was the question unusual in format or context, and did the state also find it hard?"
       }
      ]
@@ -467,51 +695,49 @@ window.HSC_FORM = {
    ]
   },
   {
-   "title": "What next?",
+   "title": "Part 3: What next?",
    "blocks": [
     {
      "t": "core",
-     "text": "Draw on both parts. Rows marked optional can wait for a second meeting."
+     "text": "Draw on both the Graham Wright dashboard and the BWB Subject Analysis report to assist with this section."
     },
     {
      "t": "qa",
      "items": [
       {
-       "id": "q35",
-       "q": "Are there areas you just want to maintain student achievement? (Start from your practice to protect in Part 2.)"
+       "id": "r32",
+       "q": "Which are the areas you just want to maintain student achievement?"
       },
       {
-       "id": "q36",
-       "q": "Are there areas you want to see incremental improvement?"
+       "id": "r33",
+       "q": "Which are the areas you want to see incremental improvement?"
       },
       {
-       "id": "q37",
-       "q": "Are there areas you want to see significant improvement?"
+       "id": "r34",
+       "q": "Which are the areas you want to see significant improvement?"
       },
       {
-       "id": "q38",
-       "q": "What are your top few priorities for this subject over the next 12 months? Things you have influence over in your faculty and classrooms."
+       "id": "r35",
+       "q": "What are your top three priorities for this subject over the next 12 months? Things you have influence over in your faculty and classrooms."
       },
       {
-       "id": "q33",
-       "q": "Are there things in the preliminary course you’d like to change to see students better prepared for the HSC course?",
-       "optional": true
+       "id": "r36",
+       "q": "Are there things in the preliminary course you’d like to change to see students better prepared for the HSC course?"
       },
       {
-       "id": "q34",
-       "q": "Are there considerations for junior secondary to see students better prepared for their HSC studies?",
-       "optional": true
+       "id": "r37",
+       "q": "Are there considerations for the junior campuses to see students better prepared for this subject?"
       }
      ]
     }
    ]
   },
   {
-   "title": "One goal for 2027",
+   "title": "Part 4: One goal for 2027",
    "blocks": [
     {
      "t": "core",
-     "text": "From your priorities, pick one goal the whole faculty can see, measure and own. Choose the finding with the most marks at stake and the best evidence, and name a number the 2027 dashboard or report will show."
+     "text": "From your priorities, pick one goal the whole faculty or subject can see, measure and own. Choose the finding with the most marks at stake and the best evidence, and name a number that next year’s 2027 dashboard or report will show."
     },
     {
      "t": "box",
@@ -527,38 +753,34 @@ window.HSC_FORM = {
     },
     {
      "t": "checks",
-     "title": "Check the goal",
+     "title": "Setting up for success: ensuring the goal is achievable (SMART).",
      "items": [
       {
-       "id": "q39",
+       "id": "r38",
        "q": "It names one skill, topic or question type, not “improve results”"
       },
       {
-       "id": "q40",
+       "id": "r39",
        "q": "It has a 2026 starting figure"
       },
       {
-       "id": "q41",
+       "id": "r40",
        "q": "It has a target and a measure we can read in the 2027 results"
       },
       {
-       "id": "q42",
+       "id": "r41",
        "q": "It can be influenced by teaching or assessment we control"
-      },
-      {
-       "id": "q43",
-       "q": "Every teacher in the faculty can say it in one sentence"
       }
      ]
     }
    ]
   },
   {
-   "title": "Actions, evidence and review dates",
+   "title": "Part 5: Actions, evidence and review dates",
    "blocks": [
     {
      "t": "core",
-     "text": "Choose two or three actions that serve the goal. Give each an owner, the evidence that shows it happened, and a review date."
+     "text": "Choose two or three actions that serve the goal. Give each an owner (who will be responsible for making sure it happens), the evidence that shows it happened, and a review date."
     },
     {
      "t": "table",
@@ -582,26 +804,39 @@ window.HSC_FORM = {
      "text": "Suggested checkpoints (tick the ones you will use; change to suit the school calendar):",
      "items": [
       {
-       "id": "q44",
+       "id": "r42",
        "q": "**Term 1, early:** share the goal with all teachers; update programs and assessment tasks"
       },
       {
-       "id": "q45",
+       "id": "r43",
        "q": "**Term 1, end:** first review of actions; check one piece of student work for the targeted skill"
       },
       {
-       "id": "q46",
+       "id": "r44",
        "q": "**Term 2, end:** compare trial or assessment results on the targeted skill with 2026"
       },
       {
-       "id": "q47",
+       "id": "r45",
        "q": "**Term 3, end:** decide what to revise before the HSC; record a prediction for the 2027 results"
       },
       {
-       "id": "q48",
-       "q": "**December 2027:** compare the measure with the target; count how many of this year’s predictions held"
+       "id": "r46",
+       "q": "**December 2027 / January 2028:** compare the measure with the target; count how many of this year’s predictions were successful"
       }
      ]
+    }
+   ]
+  },
+  {
+   "title": "Part 6: Faculty Presentation",
+   "blocks": [
+    {
+     "t": "core",
+     "text": "In readiness for the 2026 RAP Data Analysis Faculty Presentations on Tuesday 2 February at 2pm, identify which insights and data you will contribute from your subject to the overall Faculty presentation (3 slides per faculty, encompassing all the board developed subjects the Faculty wants to showcase)."
+    },
+    {
+     "t": "text",
+     "text": "**What to include:** 1. Highlights, 2. Improvements needed, 3. Faculty goal."
     }
    ]
   }
