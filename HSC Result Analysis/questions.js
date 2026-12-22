@@ -302,7 +302,7 @@ window.HSC_FORM = {
       "**Before the analysis,** each teacher completes the predictions alone.",
       "**Two rules:** describe what the data shows before explaining why, and finish with one goal, not five.",
       "**Small cohorts:** with fewer than 10 students, treat every figure as a description of one year, not a trend.",
-      "**Saving:** your answers are kept in this browser as you type. Nothing is sent anywhere. Use **Save progress file** to move your work to another computer or share it with a colleague, and **Create PDF** when you finish."
+      "**Saving:** your answers are kept in this browser as you type. If you are on the HSC Analysis shared drive and have chosen a subject, they are also saved to that drive: one shared copy per subject, so colleagues continue the same form. The bar at the top shows your progress and when the form was last saved.","**Finishing:** press **Submit final report** to file the finished report on the HSC Analysis drive, and **Create PDF** to keep your own copy."
      ]
     }
    ]
