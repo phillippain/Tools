@@ -29,7 +29,7 @@ select{font:inherit;border:0;width:100%;padding:7px 6px;background:#fff}.chk lab
 .embed{background:#fff8e6;border:1px solid #F9A825;border-radius:4px;padding:8px 10px;margin:0 0 14px;font-size:14px}
 @media (max-width:600px){.in,.bar,.band{padding-left:14px;padding-right:14px}th,td.q{font-size:13px}}
 @page{size:A4;margin:11mm 12mm 13mm}
-@media print{.dashnote{display:none}body{background:#fff;font-size:9.6pt}.wrap{box-shadow:none;max-width:none}.bar,.sbar,.noprint,.chart .cb,.embed{display:none!important}
+@media print{.dashnote{display:none}body{background:#fff;font-size:9.6pt}.wrap{box-shadow:none;max-width:none}.bar,.sbar,.fbar,.noprint,.chart .cb,.embed{display:none!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.band{padding:9mm 8mm 5mm}.band h1{font-size:20pt}.in{padding:6mm 0 0}h2{font-size:13.5pt;break-after:avoid}h3{font-size:10.6pt;break-after:avoid}h3 span{font-size:9pt}
 th{font-size:9.3pt}tr,.box,.ansb,.chart,.oq+.f{break-inside:avoid}.f:empty:before{content:""}.f{min-height:26px}
 details.optb{break-inside:auto}details.optb>summary{list-style:none}details.optb>summary::-webkit-details-marker{display:none}
@@ -60,11 +60,18 @@ details.rep>summary{cursor:pointer;padding:9px 12px;font-weight:600;color:#10253
 .repbody{padding:4px 12px 12px;max-height:78vh;overflow:auto}.repbody img{display:block;width:100%;max-width:1100px;margin:0 auto 10px;border:1px solid #c9d3e0;background:#fff}.repbody p{font-size:13px;color:#5b6675;margin:6px 0}
 .ack{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 14px;border:1.5px solid #10253F;border-radius:6px;background:#f7f9fc;font-weight:600;color:#10253F;cursor:pointer}.ack input{width:18px;height:18px;margin-top:2px;flex:none}.ack.need{border-color:#b3261e;background:#fdf3f2}
 .plab{font-size:13px;color:#3b4654;margin-right:4px}.dash .btn{margin:0 6px 6px 0;display:inline-block}
+.fbar{background:#10253F;color:#fff;font-size:13px;border-bottom:1px solid #0b1a2d}.fbar>summary{cursor:pointer;padding:8px 28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;list-style:none}.fbar>summary::-webkit-details-marker{display:none}
+.fbar>summary:before{content:"▸";color:#F9A825}.fbar[open]>summary:before{content:"▾"}
+.ftrack{flex:1;min-width:120px;max-width:320px;height:9px;border-radius:5px;background:#33475f;overflow:hidden}.ftrack i{display:block;height:100%;background:#F9A825;width:0}
+#fbody{background:#f4f6f9;color:#10253F;padding:8px 28px 12px}#fbody table{width:100%;border-collapse:collapse;margin:0}#fbody td,#fbody th{border:0;border-bottom:1px solid #dfe5ec;padding:6px 8px;text-align:left;font-size:13px;background:none;color:inherit;vertical-align:middle}#fbody th{font-weight:600;color:#5b6675}
+#fbody .mt{display:inline-block;width:110px;height:8px;border-radius:4px;background:#d3dae4;overflow:hidden;vertical-align:middle;margin-right:8px}#fbody .mt i{display:block;height:100%;background:#F9A825}#fbody .done .mt i{background:#2e7d32}#fbody .tagd{color:#1b6e2a;font-weight:600}#fbody .me td{background:#fff8e6}#fbody .sm{color:#5b6675;font-size:12px}
+@media(max-width:600px){.fbar>summary,#fbody{padding-left:14px;padding-right:14px}}
 </style></head><body>
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
 <div class="bar" id="bar"><button class="pri" id="bpdf">Create PDF</button><button id="bsubmit" hidden>Submit final report</button><button id="bsave">Save progress file</button><button id="bload">Load progress file</button><button id="bclear">Clear form</button>
 <label style="font-size:13px"><input type="checkbox" id="hideopt" checked> Leave empty chart slots out of the PDF</label><span id="status" role="status"></span><input type="file" id="fload" accept=".json,application/json" hidden></div>
+<details class="fbar" id="fbar" hidden><summary><span id="fsum"></span><span class="ftrack"><i id="ffill"></i></span></summary><div id="fbody"></div></details>
 <div class="sbar" id="sbar"><div class="pg"><span><b id="pct">0%</b> complete</span><div class="segs" id="segs" aria-hidden="true"></div></div><span id="ostat" role="status"></span></div>
 <div class="bar" id="ebar" hidden><b>Editing questions</b><button class="pri" id="edl">Download questions.js</button><button id="ecopy">Copy file text</button><button id="edone">Preview the form</button><button id="ediscard">Discard my edits</button><span id="estatus" role="status" style="font-size:13px;color:#5b6675;margin-left:auto"></span></div>
 <textarea id="ecopybox" hidden readonly aria-label="Text of questions.js" style="width:100%;height:160px;font:12px monospace"></textarea>
@@ -125,7 +132,7 @@ function render(){var H='';
  if(!EDIT)H+='<div class="endbar noprint" id="endbar" hidden><button type="button" class="pri" id="bsubmit2">Submit final report</button><span>Files the finished report on the HSC Analysis drive. Use <b>Create PDF</b> at the top for your own copy.</span></div>';
  if(!EDIT)H+='<p class="owner"><a href="#edit">Edit questions (for the form’s owner)</a></p>';
  app.innerHTML=H;document.getElementById('sub').innerHTML=EDIT?'<span class="ed" contenteditable="true" data-p="subtitle">'+esc(F.subtitle)+'</span>':md(F.subtitle);document.getElementById('yr').textContent=F.year;
- document.getElementById('bar').hidden=EDIT;document.getElementById('sbar').hidden=EDIT;document.getElementById('ebar').hidden=!EDIT;title()}
+ document.getElementById('bar').hidden=EDIT;document.getElementById('sbar').hidden=EDIT;if(EDIT)document.getElementById('fbar').hidden=true;document.getElementById('ebar').hidden=!EDIT;title()}
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
  if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
@@ -178,7 +185,7 @@ function store(){if(EDIT)return;var data=collect();marks();title();touch();try{l
  catch(e){try{localStorage.setItem(KEY,JSON.stringify({v:2,fields:D,images:{}}));say('Text saved in this browser. Charts are too large to keep here: use Save progress file.')}catch(e2){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}}}
 function later(){clearTimeout(timer);timer=setTimeout(store,500)}
 function apply(data){if(!data||!data.fields)return;LAST=data.fields;$all('[data-k]').forEach(function(el){setv(el,data.fields[el.getAttribute('data-k')])});IM=data.images||{};$all('.chart').forEach(function(c){show(c,IM[c.getAttribute('data-c')])});marks();title()}
-function marks(){progress();$all('details.optb').forEach(function(d){var any=Array.prototype.some.call(d.querySelectorAll('[data-k]'),function(el){return !!val(el)});d.classList.toggle('empty',!any)});
+function marks(){progress();if(typeof FAC!=='undefined'&&FAC&&FAC.rows)facDraw();$all('details.optb').forEach(function(d){var any=Array.prototype.some.call(d.querySelectorAll('[data-k]'),function(el){return !!val(el)});d.classList.toggle('empty',!any)});
  $all('tr.optrow').forEach(function(r){r.classList.toggle('empty',!val(r.querySelector('.f')))})}
 function show(c,src){var old=c.querySelector('img');if(old)old.remove();c.classList.toggle('empty',!src);c.querySelector('.ph').hidden=!!src;c.querySelector('.rm').hidden=!src;c.querySelector('.pick').textContent=src?'Replace image':'Choose image';
  if(src){var i=new Image();i.src=src;i.alt=c.getAttribute('aria-label').split('.')[0];c.insertBefore(i,c.firstChild)}}
@@ -197,17 +204,18 @@ function start(){render();wire();if(EDIT)return;try{var raw=localStorage.getItem
 start();
 
 /* ---------- progress bar ---------- */
+var PCT=0;
 function progress(){var tot=0,done=0,h='';$all('#app .sec').forEach(function(s){var u={},n=0,d=0,k;Array.prototype.forEach.call(s.querySelectorAll('[data-k]'),function(el){var g=el.getAttribute('data-k').replace(/_\d+_\d+$/,'');u[g]=u[g]||!!val(el)});
  for(k in u){n++;if(u[k])d++}if(!n)return;tot+=n;done+=d;var t=s.querySelector('h2');h+='<span class="seg'+(d===n?' done':'')+'" title="'+esc((t?t.textContent:'')+': '+d+' of '+n+' answered')+'"><i style="width:'+Math.round(100*d/n)+'%"></i></span>'});
- var p=document.getElementById('pct');if(p){p.textContent=(tot?Math.round(100*done/tot):0)+'%';document.getElementById('segs').innerHTML=h}}
+ PCT=tot?Math.round(100*done/tot):0;var p=document.getElementById('pct');if(p){p.textContent=PCT+'%';document.getElementById('segs').innerHTML=h}}
 /* ---------- online saving (Google sign-in version only) ---------- */
 var ON={member:false,subj:'',rev:0,dirty:false,busy:false,t:null},os=document.getElementById('ostat');
 function osay(t,c){os.textContent=t;os.className=c||''}
 function nice(e){var m=String((e&&e.message)||e||'');return /NOT_MEMBER/.test(m)?'online saving is for staff on the HSC Analysis shared drive.':/TOO_BIG/.test(m)?'the form is too large. Remove or shrink a chart image.':'Google could not be reached. Your answers are still kept in this browser.'}
-function run(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad);r[fn].apply(r,args)}
+function run(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad);if(typeof r[fn]!=='function'){if(bad)setTimeout(function(){bad(new Error('NOT_AVAILABLE'))},0);return}r[fn].apply(r,args)}
 function hasWork(d){var k;for(k in d.fields)if(k!=='subject')return true;for(k in d.images)return true;return false}
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}}
-function openSubject(s,keep){clearTimeout(ON.t);ON.subj=s;ON.rev=0;ON.dirty=false;if(!ON.member)return;if(!s){osay('Choose a subject to save online');return}
+function openSubject(s,keep){clearTimeout(ON.t);ON.subj=s;ON.rev=0;ON.dirty=false;if(!ON.member)return;facLoad();if(!s){osay('Choose a subject to save online');return}
  osay('Loading the online copy for '+s+'…');ON.busy=true;
  run('hscLoad',[s],function(r){ON.busy=false;if(ON.subj!==s)return;var local=collect(),use=true,d;
   if(r.rev>0){ON.rev=r.rev;if(keep&&hasWork(local)&&JSON.stringify(local)!==r.data)use=confirm('An online copy for '+s+' was saved by '+r.by+' on '+r.at+'.\n\nOK: load the online copy. It replaces what is on screen.\nCancel: keep what is on screen. It replaces the online copy when you next type.');
@@ -215,12 +223,12 @@ function openSubject(s,keep){clearTimeout(ON.t);ON.subj=s;ON.rev=0;ON.dirty=fals
   else{if(!keep){LAST={};apply({fields:{subject:s},images:{}});localSave()}if(hasWork(collect())){ON.dirty=true;push()}else osay('Online saving is on for '+s+'. Nothing saved yet.')}},
   function(e){ON.busy=false;osay('Not loaded from online: '+nice(e),'bad')})}
 function switchSubject(s){if(!ON.member)return;var prev=ON.subj;if(prev&&prev!==s&&ON.dirty&&!ON.busy){var d=collect();d.fields.subject=prev;ON.busy=true;osay('Saving '+prev+' online…');
-  run('hscSave',[prev,ON.rev,JSON.stringify(d),true],function(){ON.busy=false;openSubject(s,false)},function(){ON.busy=false;openSubject(s,false)});return}
+  run('hscSave',[prev,ON.rev,JSON.stringify(d),true,PCT],function(){ON.busy=false;openSubject(s,false)},function(){ON.busy=false;openSubject(s,false)});return}
  openSubject(s,!prev)}
 function touch(){if(!ON.member||!ON.subj||ON.busy)return;ON.note='';ON.dirty=true;osay('Saving online…');clearTimeout(ON.t);ON.t=setTimeout(push,3000)}
 function push(force){if(!ON.member||!ON.subj||!ON.dirty)return;if(ON.busy){clearTimeout(ON.t);ON.t=setTimeout(push,1500);return}ON.busy=true;ON.dirty=false;var s=ON.subj,d=collect();d.fields.subject=s;osay('Saving online…');
- run('hscSave',[s,ON.rev,JSON.stringify(d),!!force],function(r){ON.busy=false;if(ON.subj!==s)return;
-  if(r.ok){ON.rev=r.rev;if(!ON.dirty)osay(ON.note||('Saved online at '+String(r.at).split(' at ').pop()),'good')}
+ run('hscSave',[s,ON.rev,JSON.stringify(d),!!force,PCT],function(r){ON.busy=false;if(ON.subj!==s)return;
+  if(r.ok){ON.rev=r.rev;facMine(r.at);if(!ON.dirty)osay(ON.note||('Saved online at '+String(r.at).split(' at ').pop()),'good')}
   else if(r.conflict){if(confirm(s+' was changed online by '+r.by+' on '+r.at+' while you were working.\n\nOK: load their copy. Your changes since then are lost.\nCancel: keep yours. It replaces their copy.'))openSubject(s,false);else{ON.rev=r.rev;ON.dirty=true;push(true)}}},
   function(e){ON.busy=false;ON.dirty=true;osay('Not saved online: '+nice(e),'bad')})}
 function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(F.year)+'</h1><p><b>'+esc(f.subject||'')+'</b></p><p class="sm">'+md(F.subtitle)+'</p>';
@@ -242,7 +250,7 @@ function online(){if(EDIT)return;if(!(window.HSC_GAS&&window.google&&google.scri
  osay('Checking online saving…');run('hscWho',[],function(w){ON.checked=true;ON.member=!!w.member;replink();papers();if(!ON.member){osay('Kept in this browser only. Online saving is for staff on the HSC Analysis shared drive.');return}
   document.getElementById('bsubmit').hidden=false;document.getElementById('bsave').hidden=true;var eb=document.getElementById('endbar');if(eb)eb.hidden=false;document.getElementById('bload').hidden=true;var el=document.querySelector('[data-k=subject]');openSubject(el?el.value:'',true)},function(e){osay('Online saving is unavailable: '+nice(e),'bad')})}
 document.getElementById('bsubmit').onclick=function(){var s=ON.subj;if(!s){alert('Choose a subject first.');return}if(!ackOK())return;if(!confirm('Save the final report for '+s+' to the HSC Analysis Google Drive?\n\nThis replaces any report already submitted for '+s+'.'))return;
- clearTimeout(timer);store();osay('Submitting the final report…');run('hscSubmit',[s,reportHTML()],function(r){ON.note='Final report saved to the HSC Analysis drive on '+r.at+'. Use Create PDF for your own copy.';osay(ON.note,'good')},function(e){osay('The final report was not saved: '+nice(e),'bad')})};
+ clearTimeout(timer);store();osay('Submitting the final report…');run('hscSubmit',[s,reportHTML()],function(r){ON.note='Final report saved to the HSC Analysis drive on '+r.at+'. Use Create PDF for your own copy.';osay(ON.note,'good');facLoad()},function(e){osay('The final report was not saved: '+nice(e),'bad')})};
 app.addEventListener('click',function(e){if(e.target&&e.target.id==='bsubmit2')document.getElementById('bsubmit').click()});
 window.addEventListener('beforeunload',function(e){if(ON.member&&ON.subj&&(ON.dirty||ON.busy)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('hashchange',function(){if(!EDIT)online()});
@@ -250,6 +258,22 @@ online();
 
 /* ---------- report extracts ---------- */
 var REP={},RL={};
+/* ---------- faculty progress ---------- */
+var FAC={name:'',rows:null,t:null};
+function facOf(s){var x=(F.subjects||[]).filter(function(y){return y.name===s})[0];return x&&x.faculty||''}
+function facDraw(){var fb=document.getElementById('fbar');if(!fb)return;if(EDIT||!ON.member||!ON.subj||!FAC.name||!FAC.rows){fb.hidden=true;return}fb.hidden=false;
+ var rows=FAC.rows.map(function(r){var o={name:r.name,pct:r.pct,by:r.by,at:r.at,sub:r.sub,subAt:r.subAt,started:r.started};if(r.name===ON.subj){o.pct=PCT;o.me=true;o.started=o.started||ON.rev>0}return o});
+ var n=rows.length,subm=rows.filter(function(r){return r.sub}).length,avg=n?Math.round(rows.reduce(function(a,r){return a+(r.pct||0)},0)/n):0;
+ document.getElementById('fsum').innerHTML='<b>'+esc(FAC.name)+' faculty:</b> '+subm+' of '+n+' submitted · '+avg+'% complete';document.getElementById('ffill').style.width=avg+'%';
+ document.getElementById('fbody').innerHTML='<table><tr><th>Subject</th><th>Form completed</th><th>Final report</th><th>Last saved</th></tr>'+rows.map(function(r){
+  var p=r.pct==null?(r.started?'<span class="sm">Started</span>':'<span class="sm">Not started</span>'):'<span class="mt"><i style="width:'+r.pct+'%"></i></span>'+r.pct+'%';
+  return '<tr class="'+(r.me?'me ':'')+(r.sub?'done':'')+'"><td>'+esc(r.name)+(r.me?' <span class="sm">(this form)</span>':'')+'</td><td>'+p+'</td><td>'+(r.sub?'<span class="tagd">Submitted</span> <span class="sm">'+esc(r.subAt||'')+'</span>':'<span class="sm">Not yet</span>')+'</td><td class="sm">'+(r.at?esc(r.at)+(r.by?' by '+esc(String(r.by).split('@')[0]):''):'')+'</td></tr>'}).join('')+'</table><p class="sm" style="margin:6px 0 0">Every subject listed for the faculty is counted. Figures for other subjects update when this list is refreshed, about every two minutes.</p>'}
+function facLoad(){clearTimeout(FAC.t);if(typeof ON==='undefined'||!ON||!ON.member||!ON.subj||!gas()){facDraw();return}
+ var name=facOf(ON.subj);if(name!==FAC.name){FAC.name=name;FAC.rows=null}if(!name){facDraw();return}
+ var subs=(F.subjects||[]).filter(function(y){return y.faculty===name}).map(function(y){return y.name});
+ run('hscFaculty',[subs],function(r){if(FAC.name!==name)return;FAC.rows=(r&&r.rows)||[];facDraw()},function(){});
+ FAC.t=setTimeout(facLoad,120000)}
+function facMine(at){if(!FAC.rows)return;FAC.rows.forEach(function(r){if(r.name===ON.subj){r.pct=PCT;r.started=true;if(at)r.at=at;r.by=''}});facDraw()}
 var PP={};
 function papers(){if(typeof ON==='undefined'||!ON||EDIT)return;var s=cursub(),els=$all('[data-papers]');if(!els.length)return;
  function fill(f){els.forEach(function(d){var t=f(d);if(d.innerHTML!==t)d.innerHTML=t})}
