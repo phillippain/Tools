@@ -6,6 +6,7 @@
 // "subjects" lists the subjects in the drop-down and the link to each subject's dashboard.
 // "dashViewer" is the Google web app that shows a dashboard as a page; leave it empty to link straight to Drive.
 // "signedIn" is the address of the Google sign-in version of this form; the public copy points staff to it.
+// A subject with "noReport": true has no BWB Subject Analysis report and is left out of the faculty progress bar.
 window.HSC_FORM = {
  "title": "HSC results analysis",
  "year": "2026",
@@ -27,7 +28,8 @@ window.HSC_FORM = {
   {
    "name": "Automotive",
    "faculty": "VET",
-   "link": "https://drive.google.com/file/d/1bGJK4Y3MVIcMqn-IKfZRhugjKyqRmIru/view"
+   "link": "https://drive.google.com/file/d/1bGJK4Y3MVIcMqn-IKfZRhugjKyqRmIru/view",
+   "noReport": true
   },
   {
    "name": "Biology",
@@ -52,7 +54,8 @@ window.HSC_FORM = {
   {
    "name": "Chinese and Literature",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1MR61UpViGc9q2ZUHwzKaKlYrK-74C4U7/view"
+   "link": "https://drive.google.com/file/d/1MR61UpViGc9q2ZUHwzKaKlYrK-74C4U7/view",
+   "noReport": true
   },
   {
    "name": "Community and Family Studies",
@@ -62,7 +65,8 @@ window.HSC_FORM = {
   {
    "name": "Construction",
    "faculty": "VET",
-   "link": "https://drive.google.com/file/d/1LuAGXZLlL29fMGig9MPPfxJe5mZ5WA_p/view"
+   "link": "https://drive.google.com/file/d/1LuAGXZLlL29fMGig9MPPfxJe5mZ5WA_p/view",
+   "noReport": true
   },
   {
    "name": "Design and Technology",
@@ -87,7 +91,8 @@ window.HSC_FORM = {
   {
    "name": "Electrotechnology",
    "faculty": "VET",
-   "link": "https://drive.google.com/file/d/1fnHXqjBhtD7PhhIW6csOOT9TuzQBb4uV/view"
+   "link": "https://drive.google.com/file/d/1fnHXqjBhtD7PhhIW6csOOT9TuzQBb4uV/view",
+   "noReport": true
   },
   {
    "name": "Engineering Studies",
@@ -147,7 +152,8 @@ window.HSC_FORM = {
   {
    "name": "French Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1eDEouyDCBXS3iCqD2i4HPJihprWu2RBj/view"
+   "link": "https://drive.google.com/file/d/1eDEouyDCBXS3iCqD2i4HPJihprWu2RBj/view",
+   "noReport": true
   },
   {
    "name": "Geography",
@@ -157,7 +163,8 @@ window.HSC_FORM = {
   {
    "name": "German Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1zOpLLVSlQ5b6CY0T5L19tnBJc5ElSjts/view"
+   "link": "https://drive.google.com/file/d/1zOpLLVSlQ5b6CY0T5L19tnBJc5ElSjts/view",
+   "noReport": true
   },
   {
    "name": "Health and Movement Science",
@@ -182,7 +189,8 @@ window.HSC_FORM = {
   {
    "name": "Hungarian Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1nfuUSnOgiCr-99RBmS5KbjOUOn0OHr4G/view"
+   "link": "https://drive.google.com/file/d/1nfuUSnOgiCr-99RBmS5KbjOUOn0OHr4G/view",
+   "noReport": true
   },
   {
    "name": "Industrial Technology",
@@ -202,7 +210,8 @@ window.HSC_FORM = {
   {
    "name": "Italian Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1i_4cLsAGLira5ikjA25WrexnWqSBAJVq/view"
+   "link": "https://drive.google.com/file/d/1i_4cLsAGLira5ikjA25WrexnWqSBAJVq/view",
+   "noReport": true
   },
   {
    "name": "Japanese Beginners",
@@ -217,12 +226,14 @@ window.HSC_FORM = {
   {
    "name": "Japanese in Context",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1QfZ85IG4iTjIXI7ZF_-SZtenj13MKOXY/view"
+   "link": "https://drive.google.com/file/d/1QfZ85IG4iTjIXI7ZF_-SZtenj13MKOXY/view",
+   "noReport": true
   },
   {
    "name": "Korean Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1xahAPsMtXnjAZaYpiNaGXsdV_7k6Mky0/view"
+   "link": "https://drive.google.com/file/d/1xahAPsMtXnjAZaYpiNaGXsdV_7k6Mky0/view",
+   "noReport": true
   },
   {
    "name": "Legal Studies",
@@ -282,7 +293,8 @@ window.HSC_FORM = {
   {
    "name": "Portuguese Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1j7DtOKzi3z2oXx94CDZLIxaEL86zRdWq/view"
+   "link": "https://drive.google.com/file/d/1j7DtOKzi3z2oXx94CDZLIxaEL86zRdWq/view",
+   "noReport": true
   },
   {
    "name": "Science Extension",
@@ -302,12 +314,14 @@ window.HSC_FORM = {
   {
    "name": "Spanish Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1bW9nFZMMq8kUM6mkoMiMcQ315cOUYJ_U/view"
+   "link": "https://drive.google.com/file/d/1bW9nFZMMq8kUM6mkoMiMcQ315cOUYJ_U/view",
+   "noReport": true
   },
   {
    "name": "Spanish Extension",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1vajUIc19QP2lMjUrf8Tj8sa1U1FN3TTg/view"
+   "link": "https://drive.google.com/file/d/1vajUIc19QP2lMjUrf8Tj8sa1U1FN3TTg/view",
+   "noReport": true
   },
   {
    "name": "Studies of Religion II",
@@ -317,7 +331,8 @@ window.HSC_FORM = {
   {
    "name": "Tamil Continuers",
    "faculty": "Languages",
-   "link": "https://drive.google.com/file/d/1Ztbr5z4bKvGgS9lyBViZRu4ULvd6Hfc2/view"
+   "link": "https://drive.google.com/file/d/1Ztbr5z4bKvGgS9lyBViZRu4ULvd6Hfc2/view",
+   "noReport": true
   },
   {
    "name": "Textiles and Design",
@@ -601,6 +616,11 @@ window.HSC_FORM = {
      "note": "(the strengths in the summary and the green rows of the every-question table)"
     },
     {
+     "t": "report",
+     "section": "every",
+     "title": "Every question against the state (green rows and the Gap column show where we were furthest ahead)"
+    },
+    {
      "t": "core",
      "text": "Use the “Results by section” part of the report."
     },
@@ -610,6 +630,10 @@ window.HSC_FORM = {
       {
        "id": "r15",
        "q": "Which questions or parts were furthest ahead of the state? What do they share: topic, skill, question type or outcome?"
+      },
+      {
+       "id": "r17",
+       "q": "For the questions where we were furthest ahead, look at the State column. Was the state also high (about 70% or more)? If so, the question was easy for everyone and our lead is smaller than it looks."
       },
       {
        "id": "r16",
@@ -630,10 +654,6 @@ window.HSC_FORM = {
     {
      "t": "qa",
      "items": [
-      {
-       "id": "r17",
-       "q": "Was the state also high on these questions? If so, the question was easy for everyone and our lead is smaller than it looks."
-      },
       {
        "id": "r18",
        "q": "Is there a question we expected to be a strength, but turned out to only be equal with the state?"
