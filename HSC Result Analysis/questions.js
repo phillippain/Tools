@@ -132,6 +132,10 @@ window.HSC_FORM = {
    ]
   },
   {
+   "title": "Using Graham Wright’s Data",
+   "blocks": []
+  },
+  {
    "title": "Part 1: Overall achievement (Subject Dashboard)",
    "blocks": [
     {
