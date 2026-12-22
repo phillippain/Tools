@@ -66,6 +66,7 @@ details.rep>summary{cursor:pointer;padding:9px 12px;font-weight:600;color:#10253
 #fbody{background:#f4f6f9;color:#10253F;padding:8px 28px 12px}#fbody table{width:100%;border-collapse:collapse;margin:0}#fbody td,#fbody th{border:0;border-bottom:1px solid #dfe5ec;padding:6px 8px;text-align:left;font-size:13px;background:none;color:inherit;vertical-align:middle}#fbody th{font-weight:600;color:#5b6675}
 #fbody .mt{display:inline-block;width:110px;height:8px;border-radius:4px;background:#d3dae4;overflow:hidden;vertical-align:middle;margin-right:8px}#fbody .mt i{display:block;height:100%;background:#F9A825}#fbody .done .mt i{background:#2e7d32}#fbody .tagd{color:#1b6e2a;font-weight:600}#fbody .me td{background:#fff8e6}#fbody .sm{color:#5b6675;font-size:12px}
 @media(max-width:600px){.fbar>summary,#fbody{padding-left:14px;padding-right:14px}}
+.wl{border:1px solid #b9c3d0;border-radius:4px;padding:6px 8px;background:#f4f6f9;color:#1b2430;font-size:14px;min-height:33px;line-height:1.4}.wl.none{color:#6b7785;font-style:italic}
 </style></head><body>
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
@@ -92,7 +93,7 @@ function fld(key,ph,cls){return '<div class="f '+(cls||'')+'" '+(EDIT?'':'conten
 function del(path,i){return EDIT?'<button type="button" class="x" data-del="'+path+'" data-i="'+i+'" aria-label="Remove this item">Remove</button>':''}
 function add(path,label){return EDIT?'<button type="button" class="add" data-add="'+path+'">+ Add '+label+'</button>':''}
 function block(b,p){var h='',ip=p+'.items';
- if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label'+(x.wide?' style="grid-column:1/-1"':'')+'>'+T(p+'.fields.'+i+'.label',x.label)+(x.type==='subject'?'<select class="sel" data-k="'+esc(x.id)+'"'+(EDIT?' disabled':'')+'><option value="">Choose a subject</option>'+(F.subjects||[]).map(function(su){return '<option>'+esc(su.name)+'</option>'}).join('')+'</select>':'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'>')+'</label>'}).join('')+'</div>'}
+ if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label'+(x.wide?' style="grid-column:1/-1"':'')+'>'+T(p+'.fields.'+i+'.label',x.label)+(x.type==='subject'?'<select class="sel" data-k="'+esc(x.id)+'"'+(EDIT?' disabled':'')+'><option value="">Choose a subject</option>'+(F.subjects||[]).map(function(su){return '<option>'+esc(su.name)+'</option>'}).join('')+'</select>':x.type==='worklog'?'<div class="wl" data-wl>'+(EDIT?'(filled in automatically)':'')+'</div>':'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'>')+'</label>'}).join('')+'</div>'}
  else if(b.t==='text'){h='<p class="'+(b.style==='note'?'it':b.style==='screen'?'it noprint':'')+'">'+T(p+'.text',b.text)+'</p>'}
  else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x)+'</li>'}).join('')+'</ul>'}
  else if(b.t==='core'){h='<p class="inst">'+T(p+'.text',b.text)+'</p>'}
@@ -136,7 +137,7 @@ function render(){var H='';
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
  if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
-function title(){dash();fac();replink();papers();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
+function title(){dash();fac();replink();papers();if(typeof MON!=='undefined')wlDraw();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */
 function ref(path){var parts=path.split('.'),o=F;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];return [o,parts[parts.length-1]]}
@@ -181,7 +182,7 @@ var LAST={};
 function fac(){var se=document.querySelector('[data-k=subject]'),fe=document.querySelector('[data-k=faculty]');if(!se||!fe||EDIT)return;var want='',known={};(F.subjects||[]).forEach(function(x){if(x.faculty){known[x.faculty]=1;if(x.name===se.value)want=x.faculty}});if(want&&(!fe.value||(known[fe.value]&&fe.value!==want)))fe.value=want}
 function collect(){fac();D={};for(var k0 in LAST)D[k0]=LAST[k0];$all('[data-k]').forEach(function(el){var v=val(el),k=el.getAttribute('data-k');if(v)D[k]=v;else delete D[k]});LAST=D;return {v:2,fields:D,images:IM}}
 function say(t){st.textContent=t}
-function store(){if(EDIT)return;var data=collect();marks();title();touch();try{localStorage.setItem(KEY,JSON.stringify(data));say('Saved in this browser '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}
+function store(){if(EDIT)return;wlLocal();var data=collect();marks();title();touch();try{localStorage.setItem(KEY,JSON.stringify(data));say('Saved in this browser '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}
  catch(e){try{localStorage.setItem(KEY,JSON.stringify({v:2,fields:D,images:{}}));say('Text saved in this browser. Charts are too large to keep here: use Save progress file.')}catch(e2){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}}}
 function later(){clearTimeout(timer);timer=setTimeout(store,500)}
 function apply(data){if(!data||!data.fields)return;LAST=data.fields;$all('[data-k]').forEach(function(el){setv(el,data.fields[el.getAttribute('data-k')])});IM=data.images||{};$all('.chart').forEach(function(c){show(c,IM[c.getAttribute('data-c')])});marks();title()}
@@ -213,12 +214,12 @@ var ON={member:false,subj:'',rev:0,dirty:false,busy:false,t:null},os=document.ge
 function osay(t,c){os.textContent=t;os.className=c||''}
 function nice(e){var m=String((e&&e.message)||e||'');return /NOT_MEMBER/.test(m)?'online saving is for staff on the HSC Analysis shared drive.':/TOO_BIG/.test(m)?'the form is too large. Remove or shrink a chart image.':'Google could not be reached. Your answers are still kept in this browser.'}
 function run(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad);if(typeof r[fn]!=='function'){if(bad)setTimeout(function(){bad(new Error('NOT_AVAILABLE'))},0);return}r[fn].apply(r,args)}
-function hasWork(d){var k;for(k in d.fields)if(k!=='subject')return true;for(k in d.images)return true;return false}
+function hasWork(d){var k;for(k in d.fields)if(k!=='subject'&&k!=='faculty'&&k!=='worklog_local')return true;for(k in d.images)return true;return false}
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}}
-function openSubject(s,keep){clearTimeout(ON.t);ON.subj=s;ON.rev=0;ON.dirty=false;if(!ON.member)return;facLoad();if(!s){osay('Choose a subject to save online');return}
+function openSubject(s,keep){clearTimeout(ON.t);ON.subj=s;ON.rev=0;ON.dirty=false;ON.log=null;if(!ON.member)return;facLoad();if(!s){osay('Choose a subject to save online');return}
  osay('Loading the online copy for '+s+'…');ON.busy=true;
  run('hscLoad',[s],function(r){ON.busy=false;if(ON.subj!==s)return;var local=collect(),use=true,d;
-  if(r.rev>0){ON.rev=r.rev;if(keep&&hasWork(local)&&JSON.stringify(local)!==r.data)use=confirm('An online copy for '+s+' was saved by '+r.by+' on '+r.at+'.\n\nOK: load the online copy. It replaces what is on screen.\nCancel: keep what is on screen. It replaces the online copy when you next type.');
+  ON.log=r.log||{};if(r.rev>0){ON.rev=r.rev;if(keep&&hasWork(local)&&JSON.stringify(local)!==r.data)use=confirm('An online copy for '+s+' was saved by '+r.by+' on '+r.at+'.\n\nOK: load the online copy. It replaces what is on screen.\nCancel: keep what is on screen. It replaces the online copy when you next type.');
    if(use){d=JSON.parse(r.data);d.fields.subject=s;LAST={};apply(d);localSave();osay('Online copy loaded. Last saved by '+r.by+' on '+r.at,'good')}else{osay('Keeping what is on screen. It will be saved online when you next type.')}}
   else{if(!keep){LAST={};apply({fields:{subject:s},images:{}});localSave()}if(hasWork(collect())){ON.dirty=true;push()}else osay('Online saving is on for '+s+'. Nothing saved yet.')}},
   function(e){ON.busy=false;osay('Not loaded from online: '+nice(e),'bad')})}
@@ -228,13 +229,13 @@ function switchSubject(s){if(!ON.member)return;var prev=ON.subj;if(prev&&prev!==
 function touch(){if(!ON.member||!ON.subj||ON.busy)return;ON.note='';ON.dirty=true;osay('Saving online…');clearTimeout(ON.t);ON.t=setTimeout(push,3000)}
 function push(force){if(!ON.member||!ON.subj||!ON.dirty)return;if(ON.busy){clearTimeout(ON.t);ON.t=setTimeout(push,1500);return}ON.busy=true;ON.dirty=false;var s=ON.subj,d=collect();d.fields.subject=s;osay('Saving online…');
  run('hscSave',[s,ON.rev,JSON.stringify(d),!!force,PCT],function(r){ON.busy=false;if(ON.subj!==s)return;
-  if(r.ok){ON.rev=r.rev;facMine(r.at);if(!ON.dirty)osay(ON.note||('Saved online at '+String(r.at).split(' at ').pop()),'good')}
+  if(r.ok){ON.rev=r.rev;if(r.log){ON.log=r.log;wlDraw()}facMine(r.at);if(!ON.dirty)osay(ON.note||('Saved online at '+String(r.at).split(' at ').pop()),'good')}
   else if(r.conflict){if(confirm(s+' was changed online by '+r.by+' on '+r.at+' while you were working.\n\nOK: load their copy. Your changes since then are lost.\nCancel: keep yours. It replaces their copy.'))openSubject(s,false);else{ON.rev=r.rev;ON.dirty=true;push(true)}}},
   function(e){ON.busy=false;ON.dirty=true;osay('Not saved online: '+nice(e),'bad')})}
 function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(F.year)+'</h1><p><b>'+esc(f.subject||'')+'</b></p><p class="sm">'+md(F.subtitle)+'</p>';
  function a(k){var v=f[k]||'',m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);if(m)v=(+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1];return esc(v).replace(/\n/g,'<br>')||'&nbsp;'}
  F.sections.forEach(function(s){var b='',any=false;s.blocks.forEach(function(x){
-  if(x.t==='meta'){any=true;b+='<table>'+x.fields.map(function(m){return '<tr><td class="q" width="35%">'+esc(m.label)+'</td><td>'+a(m.id)+'</td></tr>'}).join('')+'</table>'}
+  if(x.t==='meta'){any=true;b+='<table>'+x.fields.map(function(m){return '<tr><td class="q" width="35%">'+esc(m.label)+'</td><td>'+(m.type==='worklog'?(esc(wlText())||'&nbsp;'):a(m.id))+'</td></tr>'}).join('')+'</table>'}
   else if(x.t==='heading')b+='<h3>'+md(x.text)+'</h3>';
   else if(x.t==='core')b+='<p><b>'+md(x.text)+'</b></p>';
   else if(x.t==='qa'||x.t==='optional'){var rows=x.items.filter(function(q){return !(x.t==='optional'||q.optional)||f[q.id]});if(rows.length){any=true;b+='<table>'+rows.map(function(q){return '<tr><td class="q" width="42%">'+md(q.q)+'</td><td>'+a(q.id)+'</td></tr>'}).join('')+'</table>'}}
@@ -258,6 +259,14 @@ online();
 
 /* ---------- report extracts ---------- */
 var REP={},RL={};
+/* ---------- dates worked on ---------- */
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function wlToday(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function wlLocal(){var t=wlToday(),l=String(LAST.worklog_local||'').split(',').filter(Boolean);if(l.indexOf(t)<0){l.push(t);LAST.worklog_local=l.join(',')}wlDraw()}
+function wlText(){var log={},k,online=typeof ON!=='undefined'&&ON&&ON.member&&ON.subj&&ON.log;
+ if(online){for(k in ON.log)log[k]=ON.log[k]}else String(LAST.worklog_local||'').split(',').filter(Boolean).forEach(function(d){log[d]=[]});
+ return Object.keys(log).sort().map(function(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return (m?(+m[3])+' '+MON[m[2]-1]+' '+m[1]:d)+(log[d]&&log[d].length?' ('+log[d].join(', ')+')':'')}).join('; ')}
+function wlDraw(){var t=wlText();$all('[data-wl]').forEach(function(d){d.textContent=t||'Filled in automatically on each day an answer is changed';d.classList.toggle('none',!t)})}
 /* ---------- faculty progress ---------- */
 var FAC={name:'',rows:null,t:null};
 function facOf(s){var x=(F.subjects||[]).filter(function(y){return y.name===s})[0];return x&&x.faculty||''}
@@ -327,5 +336,6 @@ document.getElementById('bsave').onclick=function(){var b=new Blob([JSON.stringi
 var fl=document.getElementById('fload');document.getElementById('bload').onclick=function(){fl.click()};
 fl.onchange=function(){var file=fl.files[0];if(!file)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.fields)throw 0;apply(d);var sj=(document.querySelector('[data-k=subject]')||{}).value||'';if(ON.member&&sj!==ON.subj){localSave();marks();openSubject(sj,true)}else store();say('Progress file loaded')}catch(e){say('That file is not a progress file from this form.')}};r.readAsText(file);fl.value=''};
 document.getElementById('bclear').onclick=function(){if(!confirm('Clear every answer and chart in this form? This cannot be undone. Save a progress file first if you may need them.'))return;LAST={};apply({fields:{},images:{}});try{localStorage.removeItem(KEY)}catch(e){}say('Form cleared');openSubject('',true)};
+wlDraw();
 })();
 </script></body></html>

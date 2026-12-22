@@ -362,8 +362,10 @@ window.HSC_FORM = {
        "label": "Faculty"
       },
       {
-       "id": "date",
-       "label": "Meeting date"
+       "id": "worklog",
+       "label": "Dates worked on",
+       "type": "worklog",
+       "wide": true
       },
       {
        "id": "staff",
