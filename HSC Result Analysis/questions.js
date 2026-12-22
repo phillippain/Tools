@@ -347,6 +347,12 @@ window.HSC_FORM = {
       {
        "id": "date",
        "label": "Meeting date"
+      },
+      {
+       "id": "staff",
+       "label": "Staff completing this form",
+       "wide": true,
+       "ph": "Names of everyone taking part"
       }
      ]
     }
@@ -362,7 +368,6 @@ window.HSC_FORM = {
     {
      "t": "bullets",
      "items": [
-      "**Before the analysis,** each teacher completes the predictions alone.",
       "**Two rules:** describe what the data shows before explaining why, and finish with one goal, not five.",
       "**Small cohorts:** with fewer than 10 students, treat every figure as a description of one year, not a trend.",
       "**Saving:** your answers are kept in this browser as you type. If you are on the HSC Analysis shared drive and have chosen a subject, they are also saved to that drive: one shared copy per subject, so colleagues continue the same form. The bar at the top shows your progress and when the form was last saved.",
@@ -376,7 +381,7 @@ window.HSC_FORM = {
    "blocks": [
     {
      "t": "core",
-     "text": "Write your answers before opening the dashboard or the report. Surprises are where to look first."
+     "text": "As a group, write your predictions before opening the dashboard or the report. Surprises are where to look first."
     },
     {
      "t": "qa",
@@ -552,6 +557,11 @@ window.HSC_FORM = {
      "note": "(page 1 of the report: the four tiles and the summary)"
     },
     {
+     "t": "report",
+     "section": "summary",
+     "title": "Summary page: headline figures, results by section and where we were furthest ahead"
+    },
+    {
      "t": "core",
      "text": "Complete the sentence."
     },
@@ -603,6 +613,11 @@ window.HSC_FORM = {
      "note": "(the problem-question pages, the red and orange rows, and the patterns pages)"
     },
     {
+     "t": "report",
+     "section": "every",
+     "title": "Every question against the state"
+    },
+    {
      "t": "qa",
      "items": [
       {
@@ -614,6 +629,11 @@ window.HSC_FORM = {
        "q": "Is there a question we expected to be a strength, but turned out to only be equal with the state?"
       }
      ]
+    },
+    {
+     "t": "report",
+     "section": "problems",
+     "title": "The problem questions"
     },
     {
      "t": "core",
@@ -640,6 +660,11 @@ window.HSC_FORM = {
      "t": "heading",
      "text": "Patterns across the paper",
      "note": "(if your report includes these sections)"
+    },
+    {
+     "t": "report",
+     "section": "patterns",
+     "title": "Patterns across the paper"
     },
     {
      "t": "text",
@@ -711,6 +736,11 @@ window.HSC_FORM = {
      "note": ""
     },
     {
+     "t": "report",
+     "section": "deeper",
+     "title": "Deeper analysis"
+    },
+    {
      "t": "core",
      "text": "This section uses the data from the report as a whole and faculty discussion. Use the prompting questions to help create a number of possible explanations to test. Keep the ones where the faculty could implement change and discard the rest."
     },
@@ -763,6 +793,11 @@ window.HSC_FORM = {
   {
    "title": "Part 3: What next?",
    "blocks": [
+    {
+     "t": "report",
+     "section": "next",
+     "title": "Suggested next steps"
+    },
     {
      "t": "core",
      "text": "Draw on both the Graham Wright dashboard and the BWB Subject Analysis report to assist with this section."
@@ -846,14 +881,14 @@ window.HSC_FORM = {
    "blocks": [
     {
      "t": "core",
-     "text": "Choose two or three actions that serve the goal. Give each an owner (who will be responsible for making sure it happens), the evidence that shows it happened, and a review date."
+     "text": "Choose two or three actions that serve the goal. Give each an owner or owners (who will be responsible for making sure it happens), the evidence that shows it happened, and a review date."
     },
     {
      "t": "table",
      "id": "actions",
      "head": [
       "Action",
-      "Owner",
+      "Owner(s)",
       "Evidence it happened",
       "Review date"
      ],
@@ -866,29 +901,17 @@ window.HSC_FORM = {
      ]
     },
     {
-     "t": "ticks",
-     "text": "Suggested checkpoints (tick the ones you will use; change to suit the school calendar):",
+     "t": "core",
+     "text": "Suggested checkpoints (change to suit the school calendar):"
+    },
+    {
+     "t": "bullets",
      "items": [
-      {
-       "id": "r42",
-       "q": "**Term 1, early:** share the goal with all teachers; update programs and assessment tasks"
-      },
-      {
-       "id": "r43",
-       "q": "**Term 1, end:** first review of actions; check one piece of student work for the targeted skill"
-      },
-      {
-       "id": "r44",
-       "q": "**Term 2, end:** compare trial or assessment results on the targeted skill with 2026"
-      },
-      {
-       "id": "r45",
-       "q": "**Term 3, end:** decide what to revise before the HSC; record a prediction for the 2027 results"
-      },
-      {
-       "id": "r46",
-       "q": "**December 2027 / January 2028:** compare the measure with the target; count how many of this year’s predictions were successful"
-      }
+      "**Term 1, early:** share the goal with all teachers; update programs and assessment tasks",
+      "**Term 1, end:** first review of actions; check one piece of student work for the targeted skill",
+      "**Term 2, end:** compare trial or assessment results on the targeted skill with 2026",
+      "**Term 3, end:** decide what to revise before the HSC; record a prediction for the 2027 results",
+      "**December 2027 / January 2028:** compare the measure with the target; count how many of this year’s predictions were successful"
      ]
     }
    ]
@@ -906,5 +929,6 @@ window.HSC_FORM = {
     }
    ]
   }
- ]
+ ],
+ "reportNote": "Not every report has a separate page for every part."
 };

@@ -53,6 +53,11 @@ body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.e
 .sbar .pg{display:flex;align-items:center;gap:10px}.segs{display:flex;gap:3px}.seg{width:34px;height:9px;border-radius:5px;background:#d3dae4;overflow:hidden}.seg i{display:block;height:100%;background:#F9A825}.seg.done i{background:#2e7d32}
 #ostat{margin-left:auto;color:#5b6675}#ostat.good{color:#1b6e2a}#ostat.bad{color:#b3261e;font-weight:600}@media(max-width:600px){.sbar{padding:7px 14px}.seg{width:18px}#ostat{margin-left:0}}
 .endbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:26px 0 6px;padding:14px 16px;background:#f4f6f9;border:1px solid #dfe5ec;border-radius:6px;font-size:13px}
+.dt{width:100%;border:0;font:inherit;color:inherit;background:transparent;padding:6px 4px}
+details.rep{border:1px solid #c9d3e0;border-left:4px solid #10253F;border-radius:6px;background:#f7f9fc;margin:8px 0 12px}
+details.rep>summary{cursor:pointer;padding:9px 12px;font-weight:600;color:#10253F;font-size:14px}
+.reptag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#10253F;color:#fff;border-radius:9px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.repbody{padding:4px 12px 12px;max-height:78vh;overflow:auto}.repbody img{display:block;width:100%;max-width:900px;margin:0 auto 10px;border:1px solid #c9d3e0;background:#fff}.repbody p{font-size:13px;color:#5b6675;margin:6px 0}
 </style></head><body>
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
@@ -78,11 +83,12 @@ function fld(key,ph,cls){return '<div class="f '+(cls||'')+'" '+(EDIT?'':'conten
 function del(path,i){return EDIT?'<button type="button" class="x" data-del="'+path+'" data-i="'+i+'" aria-label="Remove this item">Remove</button>':''}
 function add(path,label){return EDIT?'<button type="button" class="add" data-add="'+path+'">+ Add '+label+'</button>':''}
 function block(b,p){var h='',ip=p+'.items';
- if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label>'+T(p+'.fields.'+i+'.label',x.label)+(x.type==='subject'?'<select class="sel" data-k="'+esc(x.id)+'"'+(EDIT?' disabled':'')+'><option value="">Choose a subject</option>'+(F.subjects||[]).map(function(su){return '<option>'+esc(su.name)+'</option>'}).join('')+'</select>':'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'>')+'</label>'}).join('')+'</div>'}
+ if(b.t==='meta'){h='<div class="meta">'+b.fields.map(function(x,i){return '<label'+(x.wide?' style="grid-column:1/-1"':'')+'>'+T(p+'.fields.'+i+'.label',x.label)+(x.type==='subject'?'<select class="sel" data-k="'+esc(x.id)+'"'+(EDIT?' disabled':'')+'><option value="">Choose a subject</option>'+(F.subjects||[]).map(function(su){return '<option>'+esc(su.name)+'</option>'}).join('')+'</select>':'<input type="text" data-k="'+esc(x.id)+'" placeholder="'+esc(x.ph||'')+'"'+(EDIT?' disabled':'')+'>')+'</label>'}).join('')+'</div>'}
  else if(b.t==='text'){h='<p class="'+(b.style==='note'?'it':b.style==='screen'?'it noprint':'')+'">'+T(p+'.text',b.text)+'</p>'}
  else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x)+'</li>'}).join('')+'</ul>'}
  else if(b.t==='core'){h='<p class="inst">'+T(p+'.text',b.text)+'</p>'}
  else if(b.t==='dashlink'){h=EDIT?'<p class="edlab">Link wording ({subject} is replaced by the chosen subject):</p><div class="edrow">'+T(p+'.text',b.text)+'</div><p class="edlab">Shown before a subject is chosen:</p><div class="edrow">'+T(p+'.choose',b.choose)+'</div><p class="edlab">Shown when the subject has no link yet:</p><div class="edrow">'+T(p+'.missing',b.missing)+'</div>':'<p class="dash" data-dash="'+p+'"></p>'}
+ else if(b.t==='report'){h=EDIT?'<p class="edlab">Report extract shown here (section “'+esc(b.section)+'”). Label:</p><div class="edrow">'+T(p+'.title',b.title)+'</div>':'<details class="rep noprint" data-rep="'+esc(b.section)+'"><summary><span class="reptag">From your report</span> '+md(b.title)+'</summary><div class="repbody"></div></details>'}
  else if(b.t==='heading'){h='<h3>'+T(p+'.text',b.text)+' <span>'+T(p+'.note',b.note)+'</span></h3>'}
  else if(b.t==='qa'){h='<table><colgroup><col style="width:44%"><col></colgroup>'+b.items.map(function(x,i){return '<tr'+(x.optional?' class="optrow"':'')+'><td class="q">'+(x.optional?OPT+' ':'')+T(ip+'.'+i+'.q',x.q)+
    (EDIT?'<div class="edrow"><label class="edlab"><input type="checkbox" data-opt="'+ip+'.'+i+'"'+(x.optional?' checked':'')+'> optional</label>'+del(ip,i)+'</div>':'')+'</td><td>'+fld(x.id,'Type here','tall')+'</td></tr>'}).join('')+'</table>'+add(ip,'a question')}
@@ -91,7 +97,7 @@ function block(b,p){var h='',ip=p+'.items';
  else if(b.t==='chart'){h='<h3>Chart: '+T(p+'.name',b.name)+' <span>'+T(p+'.where',b.where)+'</span></h3>'+((b.lead||EDIT)?'<p class="it">'+T(p+'.lead',b.lead)+'</p>':'')+
    '<div class="chart empty" data-c="'+esc(b.id)+'" tabindex="0" aria-label="Chart: '+esc(b.name)+'. Paste, drop or choose an image"><div class="ph">Paste the chart here (click this box, then Ctrl+V or Cmd+V), drag an image in, or choose a file.<br>In the Graham Wright dashboard, use Export image on the chart named above.</div><div class="cb"><button type="button" class="pick"'+(EDIT?' disabled':'')+'>Choose image</button><button type="button" class="rm" hidden>Remove image</button></div><input type="file" accept="image/*" hidden></div>'}
  else if(b.t==='table'){h='<table>'+(b.widths?'<colgroup>'+b.widths.map(function(w){return '<col style="width:'+w+'%">'}).join('')+'</colgroup>':'')+'<tr>'+b.head.map(function(c,i){return '<th>'+T(p+'.head.'+i,c)+'</th>'}).join('')+'</tr>';
-   for(var r=0;r<b.rows;r++){h+='<tr>';for(var c=0;c<b.head.length;c++)h+='<td>'+fld(b.id+'_'+r+'_'+c,' ')+'</td>';h+='</tr>'}h+='</table>';
+   for(var r=0;r<b.rows;r++){h+='<tr>';for(var c=0;c<b.head.length;c++)h+='<td>'+(/date/i.test(b.head[c])?'<input type="date" class="dt" data-k="'+esc(b.id+'_'+r+'_'+c)+'" aria-label="'+esc(b.head[c])+'"'+(EDIT?' disabled':'')+'>':fld(b.id+'_'+r+'_'+c,' '))+'</td>';h+='</tr>'}h+='</table>';
    if(EDIT)h+='<p class="edlab">Answer rows: <button type="button" class="add" data-rows="'+p+'" data-d="-1">−</button> '+b.rows+' <button type="button" class="add" data-rows="'+p+'" data-d="1">+</button></p>'}
  else if(b.t==='box'){h='<div class="box"><b>'+T(p+'.label',b.label)+'</b> <i>'+T(p+'.text',b.text)+'</i>'+(b.id?fld(b.id,b.ph||'Type here','tall'):'')+'</div>'}
  else if(b.t==='checks'){var rows=b.items.map(function(x,i){return '<tr><td class="q">'+T(ip+'.'+i+'.q',x.q)+(EDIT?' '+del(ip,i):'')+'</td><td><select data-k="'+esc(x.id)+'" aria-label="'+esc(x.q)+'"'+(EDIT?' disabled':'')+'><option value=""></option><option>Yes</option><option>No</option></select></td></tr>'}).join('');
@@ -103,7 +109,7 @@ function render(){var H='';
  if(EDIT)H+='<div class="edhelp"><b>You are editing the questions.</b> Click any blue-outlined text to change it. To move a part of the form, drag it by its <b>⠿ Drag</b> handle and drop it on another part, in any section: a blue line shows where it will land. You can also use its ↑ and ↓ buttons. Use Remove and + Add to change the lists, and Wrap words in **two asterisks** for bold, *one asterisk* for italics, and write [words](https://address) for a link. The subjects in the drop-down and their dashboard links are listed at the bottom. Your edits are kept in this browser only. To make them live for everyone, press <b>Download questions.js</b>, replace the file of that name in the repository folder and push.</div>';
  else{H+='<div class="embed" id="emb" hidden>This form works best in its own tab, where saving and PDF creation are reliable. <a class="btn" id="newtab" target="_blank" rel="noopener">Open in a new tab ↗</a></div>';
   if(draft)H+='<div class="preview"><b>You are previewing your edited questions.</b> Other people still see the published version until the downloaded questions.js replaces the one in the repository. <a class="btn" href="#edit">Keep editing</a></div>'}
- var LAB={dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
+ var LAB={report:'Report extract',dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
  function dz(i,k){return F.sections[i].blocks.length?'':'<div class="dz" data-dz="'+i+'.'+k+'"><span>Empty section: drop a part here</span></div>'}
  F.sections.forEach(function(s,i){var p='sections.'+i;
   if(!EDIT){H+='<div class="sec"><h2>'+T(p+'.title',s.title)+'</h2>'+s.blocks.map(function(b,j){return block(b,p+'.blocks.'+j)}).join('')+'</div>';return}
@@ -180,7 +186,7 @@ function wire(){$all('.chart').forEach(function(c){var fi=c.querySelector('input
  c.addEventListener('dragover',function(e){e.preventDefault();c.classList.add('drag')});c.addEventListener('dragleave',function(){c.classList.remove('drag')});
  c.addEventListener('drop',function(e){e.preventDefault();c.classList.remove('drag');take(c,e.dataTransfer.files[0])})});
  var framed=window.self!==window.top;if(window.HSC_GAS){try{framed=window.parent.parent!==window.top}catch(x){framed=true}}if(!EDIT&&framed){var e=document.getElementById('emb');e.hidden=false;document.getElementById('newtab').href=window.HSC_APPURL||location.href.split('#')[0]}}
-document.addEventListener('input',function(e){if(!EDIT&&!e.target.matches('.ed'))later()});document.addEventListener('change',function(e){if(!EDIT&&e.target.matches&&e.target.matches('[data-k=subject]')){title();switchSubject(e.target.value)}if(!EDIT&&e.target.id!=='hideopt'&&e.target.id!=='fload')later()});
+document.addEventListener('input',function(e){if(!EDIT&&!e.target.matches('.ed'))later()});document.addEventListener('change',function(e){if(!EDIT&&e.target.matches&&e.target.matches('[data-k=subject]')){title();switchSubject(e.target.value);repReset()}if(!EDIT&&e.target.id!=='hideopt'&&e.target.id!=='fload')later()});
 document.addEventListener('paste',function(e){var t=e.target.closest&&e.target.closest('.f,.ed');if(!t)return;e.preventDefault();var s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
 function start(){render();wire();if(EDIT)return;try{var raw=localStorage.getItem(KEY);apply(JSON.parse(raw||'null'));if(raw)say('Earlier answers restored from this browser')}catch(e){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}marks()}
 start();
@@ -213,7 +219,7 @@ function push(force){if(!ON.member||!ON.subj||!ON.dirty)return;if(ON.busy){clear
   else if(r.conflict){if(confirm(s+' was changed online by '+r.by+' on '+r.at+' while you were working.\n\nOK: load their copy. Your changes since then are lost.\nCancel: keep yours. It replaces their copy.'))openSubject(s,false);else{ON.rev=r.rev;ON.dirty=true;push(true)}}},
   function(e){ON.busy=false;ON.dirty=true;osay('Not saved online: '+nice(e),'bad')})}
 function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(F.year)+'</h1><p><b>'+esc(f.subject||'')+'</b></p><p class="sm">'+md(F.subtitle)+'</p>';
- function a(k){return esc(f[k]||'').replace(/\n/g,'<br>')||'&nbsp;'}
+ function a(k){var v=f[k]||'',m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);if(m)v=(+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1];return esc(v).replace(/\n/g,'<br>')||'&nbsp;'}
  F.sections.forEach(function(s){var b='',any=false;s.blocks.forEach(function(x){
   if(x.t==='meta'){any=true;b+='<table>'+x.fields.map(function(m){return '<tr><td class="q" width="35%">'+esc(m.label)+'</td><td>'+a(m.id)+'</td></tr>'}).join('')+'</table>'}
   else if(x.t==='heading')b+='<h3>'+md(x.text)+'</h3>';
@@ -235,6 +241,22 @@ app.addEventListener('click',function(e){if(e.target&&e.target.id==='bsubmit2')d
 window.addEventListener('beforeunload',function(e){if(ON.member&&ON.subj&&(ON.dirty||ON.busy)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('hashchange',function(){if(!EDIT)online()});
 online();
+
+/* ---------- report extracts ---------- */
+var REP={};
+function repLoad(d){var sec=d.getAttribute('data-rep'),body=d.querySelector('.repbody'),el=document.querySelector('[data-k=subject]'),s=el?el.value:'';
+ function msg(t){body.innerHTML='<p>'+t+'</p>'}
+ if(!(window.HSC_GAS&&window.google&&google.script&&google.script.run)){msg('Report extracts appear in the signed-in version of this form. Open your subject’s BWB Subject Analysis report alongside.');return}
+ if(!ON.member){msg('Report extracts are for staff on the HSC Analysis shared drive. Open your subject’s BWB Subject Analysis report alongside.');return}
+ if(!s){msg('Choose your subject at the top of the form to see this part of its report.');return}
+ var key=s+'|'+sec;if(d.getAttribute('data-got')===key)return;d.setAttribute('data-got',key);
+ function show(r){if(d.getAttribute('data-got')!==key)return;if(!r.pages||!r.pages.length){msg(r.none==='setup'?'Report extracts have not been set up yet. Open your subject’s BWB Subject Analysis report alongside.':r.none==='subject'?'There is no BWB Subject Analysis report for '+esc(s)+'.':'The '+esc(s)+' report has no separate page for this part. Check the other extracts.');return}
+  body.innerHTML=r.pages.map(function(p){return '<img src="'+p.data+'" alt="Page '+p.n+' of the '+esc(s)+' BWB Subject Analysis report">'}).join('')+'<p>Page'+(r.pages.length>1?'s ':' ')+r.pages.map(function(p){return p.n}).join(', ')+' of the '+esc(s)+' report. These pages are not included in the PDF.</p>'}
+ if(REP[key]){show(REP[key]);return}
+ msg('Loading this part of the report…');
+ run('hscReport',[s,sec],function(r){REP[key]=r;show(r)},function(e){d.removeAttribute('data-got');msg('The report could not be loaded: '+nice(e))})}
+app.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d.matches('details.rep')&&d.open)repLoad(d)},true);
+function repReset(){$all('details.rep').forEach(function(d){d.removeAttribute('data-got');if(d.open)repLoad(d);else d.querySelector('.repbody').innerHTML=''})}
 var ho=document.getElementById('hideopt');function hop(){document.body.classList.toggle('hideopt',ho.checked)}ho.onchange=hop;hop();
 function fname(ext){var s=(D.subject||'Subject').replace(/[^A-Za-z0-9 ]+/g,' ').trim()||'Subject';return 'HSC results analysis '+F.year+' - '+s+'.'+ext}
 document.getElementById('bpdf').onclick=function(){store();$all('details.optb').forEach(function(d){d.dataset.was=d.open?'1':'';d.open=true});var t=document.title;document.title=fname('pdf').replace(/\.pdf$/,'');
