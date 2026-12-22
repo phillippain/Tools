@@ -14,254 +14,317 @@ window.HSC_FORM = {
  "subjects": [
   {
    "name": "Aboriginal Studies",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1NBiwvSjzSya9nDHvlBao2nFAUo_tVDBH/view"
   },
   {
    "name": "Ancient History",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1dnJoNzBbOHpgmUvgiPR6JgdI3M51ZwRE/view"
   },
   {
    "name": "Automotive",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/1bGJK4Y3MVIcMqn-IKfZRhugjKyqRmIru/view"
   },
   {
    "name": "Biology",
+   "faculty": "Science",
    "link": "https://drive.google.com/file/d/1ZPqqM627pFxLZGXsOM5KQdf_Knqrelgx/view"
   },
   {
    "name": "Business Services",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/18OYLAq8P6UdH5amg8YYd9bZgGb7mKlEa/view"
   },
   {
    "name": "Business Studies",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1dES_5LDfmPOvcNXJSDy03sKMcCts6RDY/view"
   },
   {
    "name": "Chemistry",
+   "faculty": "Science",
    "link": "https://drive.google.com/file/d/18PXwjcO_ZIRTJoTbUT574FranrMfwJl-/view"
   },
   {
    "name": "Chinese and Literature",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1MR61UpViGc9q2ZUHwzKaKlYrK-74C4U7/view"
   },
   {
    "name": "Community and Family Studies",
+   "faculty": "PDHPE",
    "link": "https://drive.google.com/file/d/1-zsQzXfdgi9Q2HqfeLXY5ofejsEZmdrZ/view"
   },
   {
    "name": "Construction",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/1LuAGXZLlL29fMGig9MPPfxJe5mZ5WA_p/view"
   },
   {
    "name": "Design and Technology",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1cB2xfQtZ6ZZJaWtkEATIiN8hm0_z3d8m/view"
   },
   {
    "name": "Drama",
+   "faculty": "Creative and Performing Arts",
    "link": "https://drive.google.com/file/d/1aqkSWKX-7fD_yop0XI3vrH6Tz80TlkSN/view"
   },
   {
    "name": "Earth and Environmental Science",
+   "faculty": "Science",
    "link": "https://drive.google.com/file/d/1Cxhh0Ijva1HQ3nlj8j2UJ0002P56QrAm/view"
   },
   {
    "name": "Economics",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1IVMSOXIrnPby1yd8qYyaBN6Z6nvi_7E9/view"
   },
   {
    "name": "Electrotechnology",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/1fnHXqjBhtD7PhhIW6csOOT9TuzQBb4uV/view"
   },
   {
    "name": "Engineering Studies",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1y4wl-m-J9NsDeCVr6ufYTkzeJRU3NDSw/view"
   },
   {
    "name": "English Advanced",
+   "faculty": "English",
    "link": "https://drive.google.com/file/d/1QZ6Ua3kQnesIFX6vGa1ENVbRVV2KehbA/view"
   },
   {
    "name": "English Extension 1",
+   "faculty": "English",
    "link": "https://drive.google.com/file/d/1qB-AouoKh_mxXRgozHmvsoFhzecZiJV6/view"
   },
   {
    "name": "English Extension 2",
+   "faculty": "English",
    "link": "https://drive.google.com/file/d/1MCsAiW4pQESdKKb9_jFW2rRYE6qPT8Kj/view"
   },
   {
    "name": "English Standard",
+   "faculty": "English",
    "link": "https://drive.google.com/file/d/1x5KEuITCDgyyO-YT0D2Yt5ODkqw7d4Ug/view"
   },
   {
    "name": "English Studies",
+   "faculty": "English",
    "link": "https://drive.google.com/file/d/1XHnr2ErRouGrgnUYTeXGiGyrSnVo4rMA/view"
   },
   {
    "name": "English as an Additional Language or Dialect",
+   "faculty": "English",
    "link": "https://drive.google.com/file/d/1UKJue2JALKsRHTJY3xnOWTr2F5M5LlxR/view"
   },
   {
    "name": "Enterprise Computing",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1SlZYnNqA8QnG1oo1MUatWEek_iMF6MUj/view"
   },
   {
    "name": "Entertainment Industry",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/1KRmg7yCOQ1pV8-buOtTP7Z090bakzZPD/view"
   },
   {
    "name": "Food Technology",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1kf-FVGtaUR8IKzydel5sERAhWNnzmkW6/view"
   },
   {
    "name": "French Beginners",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1cJ6hEpk59ufaayDfiOt96fMcpY7swoG8/view"
   },
   {
    "name": "French Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1eDEouyDCBXS3iCqD2i4HPJihprWu2RBj/view"
   },
   {
    "name": "Geography",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1qw8m3G8o_-ARgWJGFFlSPSc8Y6uJJWho/view"
   },
   {
    "name": "German Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1zOpLLVSlQ5b6CY0T5L19tnBJc5ElSjts/view"
   },
   {
    "name": "Health and Movement Science",
+   "faculty": "PDHPE",
    "link": "https://drive.google.com/file/d/1G4UbaoS2sjBEAMVrqIYtWix8xEnC8E7M/view"
   },
   {
    "name": "History Extension",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1pftlB4lgu1vcqrph1aRW2NfTnYz7nhEx/view"
   },
   {
    "name": "Hospitality (Kitchen Operations and Cookery)",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/1RNA4vrd1qdqO5M94ODtyGHk_dDhr7f7W/view"
   },
   {
    "name": "Human Services",
+   "faculty": "VET",
    "link": "https://drive.google.com/file/d/1pY5irW8-lX7_NmSfsjMapgIbQD_HiITa/view"
   },
   {
    "name": "Hungarian Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1nfuUSnOgiCr-99RBmS5KbjOUOn0OHr4G/view"
   },
   {
    "name": "Industrial Technology",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1bMkm3885YuCOQYPLf9WqpNlsiqXQIbsi/view"
   },
   {
    "name": "Investigating Science",
+   "faculty": "Science",
    "link": "https://drive.google.com/file/d/17sS2uWhxvwq8Z7d9DnQUAm8DGQG7pavF/view"
   },
   {
    "name": "Italian Beginners",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1c2nJGj1bhyXfoLAI04Va8NCBLa0FD32y/view"
   },
   {
    "name": "Italian Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1i_4cLsAGLira5ikjA25WrexnWqSBAJVq/view"
   },
   {
    "name": "Japanese Beginners",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1gTJh_ppLWpTCKukq9iZR07lbp7Gi7K7N/view"
   },
   {
    "name": "Japanese Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1_C3Kf9TCJ1zRuScwLOGt6bFluyV5gHzd/view"
   },
   {
    "name": "Japanese in Context",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1QfZ85IG4iTjIXI7ZF_-SZtenj13MKOXY/view"
   },
   {
    "name": "Korean Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1xahAPsMtXnjAZaYpiNaGXsdV_7k6Mky0/view"
   },
   {
    "name": "Legal Studies",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1xE0tES-_hxGlBgT419nIE6m7dPqWvxYn/view"
   },
   {
    "name": "Mathematics Advanced",
+   "faculty": "Mathematics",
    "link": "https://drive.google.com/file/d/1EMWdgv05dCY13bLZwM9TohJ9uc-fgcHa/view"
   },
   {
    "name": "Mathematics Extension 1",
+   "faculty": "Mathematics",
    "link": "https://drive.google.com/file/d/1j-YtHCQlIiB6RD-kUlzXMXh31q_2v5qD/view"
   },
   {
    "name": "Mathematics Extension 2",
+   "faculty": "Mathematics",
    "link": "https://drive.google.com/file/d/16vMaFDWzjA0bGGpCdTAr6a8pMiRFfyI8/view"
   },
   {
    "name": "Mathematics Standard 1",
+   "faculty": "Mathematics",
    "link": "https://drive.google.com/file/d/1ld6m0MUQCqtwbBMWcnaJ752s-h8yVxgg/view"
   },
   {
    "name": "Mathematics Standard 2",
+   "faculty": "Mathematics",
    "link": "https://drive.google.com/file/d/1fYAONGncJsQnNPl8tgGNBhrbOaZ-gRjS/view"
   },
   {
    "name": "Modern History",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1PUIQlrtNKAp6sUaWtcGDFPW5u_DY4Lf_/view"
   },
   {
    "name": "Music 1",
+   "faculty": "Creative and Performing Arts",
    "link": "https://drive.google.com/file/d/13vy-VmL2EtzhpuOJbCSnYLY7ZrUFsm-u/view"
   },
   {
    "name": "Music 2",
+   "faculty": "Creative and Performing Arts",
    "link": "https://drive.google.com/file/d/1q_-bwQwXmMTZLoDwIxP7f8iePazPe_Du/view"
   },
   {
    "name": "Music Extension",
+   "faculty": "Creative and Performing Arts",
    "link": "https://drive.google.com/file/d/1Aydbe6oL9qgVN-vX7YEXX-n5OVi4W5lL/view"
   },
   {
    "name": "Physics",
+   "faculty": "Science",
    "link": "https://drive.google.com/file/d/1I7VZ5TjwMa5UHqI0tXTNLrltVLhB8Rd5/view"
   },
   {
    "name": "Portuguese Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1j7DtOKzi3z2oXx94CDZLIxaEL86zRdWq/view"
   },
   {
    "name": "Science Extension",
+   "faculty": "Science",
    "link": "https://drive.google.com/file/d/1LUdFs0ECEFtBeWw51s8-6mzBDxyNVp-A/view"
   },
   {
    "name": "Society and Culture",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1mQ4qRdQUi7J3ct0LKmiNjdWs4V_NFXTJ/view"
   },
   {
    "name": "Software Engineering",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1Dq80EYTCoD61fc76iJ3KUi4aVaqRG7tt/view"
   },
   {
    "name": "Spanish Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1bW9nFZMMq8kUM6mkoMiMcQ315cOUYJ_U/view"
   },
   {
    "name": "Spanish Extension",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1vajUIc19QP2lMjUrf8Tj8sa1U1FN3TTg/view"
   },
   {
    "name": "Studies of Religion II",
+   "faculty": "HSIE",
    "link": "https://drive.google.com/file/d/1algquH1ESF9DXbM35f7vHJcu7V_Q4B18/view"
   },
   {
    "name": "Tamil Continuers",
+   "faculty": "Languages",
    "link": "https://drive.google.com/file/d/1Ztbr5z4bKvGgS9lyBViZRu4ULvd6Hfc2/view"
   },
   {
    "name": "Textiles and Design",
+   "faculty": "TAS",
    "link": "https://drive.google.com/file/d/1vB8ftgXXaBXmEuUW-va0SyCM-1oowrc0/view"
   },
   {
    "name": "Visual Arts",
+   "faculty": "Creative and Performing Arts",
    "link": "https://drive.google.com/file/d/1wVG2Km035KtHpUJbFkauJPFIoUxwV6Qb/view"
   }
  ],
@@ -302,7 +365,8 @@ window.HSC_FORM = {
       "**Before the analysis,** each teacher completes the predictions alone.",
       "**Two rules:** describe what the data shows before explaining why, and finish with one goal, not five.",
       "**Small cohorts:** with fewer than 10 students, treat every figure as a description of one year, not a trend.",
-      "**Saving:** your answers are kept in this browser as you type. If you are on the HSC Analysis shared drive and have chosen a subject, they are also saved to that drive: one shared copy per subject, so colleagues continue the same form. The bar at the top shows your progress and when the form was last saved.","**Finishing:** press **Submit final report** to file the finished report on the HSC Analysis drive, and **Create PDF** to keep your own copy."
+      "**Saving:** your answers are kept in this browser as you type. If you are on the HSC Analysis shared drive and have chosen a subject, they are also saved to that drive: one shared copy per subject, so colleagues continue the same form. The bar at the top shows your progress and when the form was last saved.",
+      "**Finishing:** press **Submit final report** to file the finished report on the HSC Analysis drive, and **Create PDF** to keep your own copy."
      ]
     }
    ]

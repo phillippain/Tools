@@ -52,6 +52,7 @@ body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.e
 .sbar{position:sticky;top:0;z-index:6;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;padding:7px 28px;background:#f4f6f9;border-bottom:1px solid #dfe5ec;font-size:13px;color:#10253F}
 .sbar .pg{display:flex;align-items:center;gap:10px}.segs{display:flex;gap:3px}.seg{width:34px;height:9px;border-radius:5px;background:#d3dae4;overflow:hidden}.seg i{display:block;height:100%;background:#F9A825}.seg.done i{background:#2e7d32}
 #ostat{margin-left:auto;color:#5b6675}#ostat.good{color:#1b6e2a}#ostat.bad{color:#b3261e;font-weight:600}@media(max-width:600px){.sbar{padding:7px 14px}.seg{width:18px}#ostat{margin-left:0}}
+.endbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:26px 0 6px;padding:14px 16px;background:#f4f6f9;border:1px solid #dfe5ec;border-radius:6px;font-size:13px}
 </style></head><body>
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
@@ -109,14 +110,15 @@ function render(){var H='';
   H+='<div class="sec"><div class="secbar"><span class="blab">Section '+(i+1)+'</span><button type="button" class="mv" data-smv="'+i+'" data-d="-1"'+(i===0?' disabled':'')+' aria-label="Move section up">↑ Section up</button><button type="button" class="mv" data-smv="'+i+'" data-d="1"'+(i===F.sections.length-1?' disabled':'')+' aria-label="Move section down">↓ Section down</button></div><h2>'+T(p+'.title',s.title)+'</h2>'+dz(i,0)+
    s.blocks.map(function(b,j){return '<div class="blk" data-b="'+i+'.'+j+'"><div class="blkbar"><span class="grip" draggable="true" data-drag="'+i+'.'+j+'" title="Drag to move this part">⠿ Drag</span><span class="blab">'+(LAB[b.t]||b.t)+'</span><button type="button" class="mv" data-mv="'+i+'.'+j+'" data-d="-1" aria-label="Move this part up">↑</button><button type="button" class="mv" data-mv="'+i+'.'+j+'" data-d="1" aria-label="Move this part down">↓</button></div>'+block(b,p+'.blocks.'+j)+'</div>'}).join('')+'</div>'});
  H+='<p class="note">'+T('footnote',F.footnote)+'</p>';
- if(EDIT){F.subjects=F.subjects||[];H+='<div class="sec"><h2>Subjects and dashboard links</h2><p class="edlab">Each row is a subject in the drop-down, then the web address of its dashboard.</p>'+F.subjects.map(function(su,i){return '<div class="edrow">'+T('subjects.'+i+'.name',su.name)+T('subjects.'+i+'.link',su.link)+del('subjects',i)+'</div>'}).join('')+'<button type="button" class="add" data-add="subjects">+ Add a subject</button></div>'}
+ if(EDIT){F.subjects=F.subjects||[];H+='<div class="sec"><h2>Subjects and dashboard links</h2><p class="edlab">Each row is a subject in the drop-down, then its faculty (filled in on the form when the subject is chosen), then the web address of its dashboard.</p>'+F.subjects.map(function(su,i){return '<div class="edrow">'+T('subjects.'+i+'.name',su.name)+T('subjects.'+i+'.faculty',su.faculty||'')+T('subjects.'+i+'.link',su.link)+del('subjects',i)+'</div>'}).join('')+'<button type="button" class="add" data-add="subjects">+ Add a subject</button></div>'}
+ if(!EDIT)H+='<div class="endbar noprint" id="endbar" hidden><button type="button" class="pri" id="bsubmit2">Submit final report</button><span>Files the finished report on the HSC Analysis drive. Use <b>Create PDF</b> at the top for your own copy.</span></div>';
  if(!EDIT)H+='<p class="owner"><a href="#edit">Edit questions (for the form’s owner)</a></p>';
  app.innerHTML=H;document.getElementById('sub').innerHTML=EDIT?'<span class="ed" contenteditable="true" data-p="subtitle">'+esc(F.subtitle)+'</span>':md(F.subtitle);document.getElementById('yr').textContent=F.year;
  document.getElementById('bar').hidden=EDIT;document.getElementById('sbar').hidden=EDIT;document.getElementById('ebar').hidden=!EDIT;title()}
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
  if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')+'<a class="dashurl" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+(go!==su.link?'File in Google Drive: ':'')+esc(su.link)+'</a>'}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
-function title(){dash();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
+function title(){dash();fac();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */
 function ref(path){var parts=path.split('.'),o=F;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];return [o,parts[parts.length-1]]}
@@ -128,7 +130,7 @@ document.getElementById('sub').addEventListener('input',function(e){if(EDIT&&e.t
 app.addEventListener('change',function(e){var t=e.target;if(EDIT&&t.hasAttribute('data-opt')){var it=getp(t.getAttribute('data-opt'));if(t.checked)it.optional=true;else delete it.optional;saveDraft();keep(render)}});
 app.addEventListener('click',function(e){var t=e.target;if(!EDIT||!t.closest)return;var b;
  if((b=t.closest('[data-del]'))){var arr=getp(b.getAttribute('data-del'));if(arr.length<=1){alert('A list needs at least one item. Change its wording instead.');return}arr.splice(+b.getAttribute('data-i'),1);saveDraft();keep(render)}
- else if((b=t.closest('[data-add]'))){var a=getp(b.getAttribute('data-add'));a.push(b.getAttribute('data-add')==='subjects'?{name:'New subject',link:''}:typeof a[0]==='string'?'New point':{id:newid(),q:'New question'});saveDraft();keep(render)}
+ else if((b=t.closest('[data-add]'))){var a=getp(b.getAttribute('data-add'));a.push(b.getAttribute('data-add')==='subjects'?{name:'New subject',faculty:'Faculty',link:''}:typeof a[0]==='string'?'New point':{id:newid(),q:'New question'});saveDraft();keep(render)}
  else if((b=t.closest('[data-mv]'))){var a2=b.getAttribute('data-mv').split('.'),si=+a2[0],bi=+a2[1],d=+b.getAttribute('data-d'),n=F.sections[si].blocks.length;
   if(d<0){if(bi>0)moveBlock(si,bi,si,bi-1);else if(si>0)moveBlock(si,bi,si-1,F.sections[si-1].blocks.length)}else{if(bi<n-1)moveBlock(si,bi,si,bi+2);else if(si<F.sections.length-1)moveBlock(si,bi,si+1,0)}}
  else if((b=t.closest('[data-smv]'))){var i2=+b.getAttribute('data-smv'),j2=i2+ +b.getAttribute('data-d');if(j2>=0&&j2<F.sections.length){var sx=F.sections.splice(i2,1)[0];F.sections.splice(j2,0,sx);saveDraft();keep(render)}}
@@ -158,7 +160,8 @@ var D={},IM={},st=document.getElementById('status'),timer;
 function val(el){return el.type==='checkbox'?el.checked:(el.matches('.f')?el.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,''):el.value)}
 function setv(el,v){if(el.type==='checkbox')el.checked=!!v;else if(el.matches('.f'))el.textContent=v||'';else el.value=v||''}
 var LAST={};
-function collect(){D={};for(var k0 in LAST)D[k0]=LAST[k0];$all('[data-k]').forEach(function(el){var v=val(el),k=el.getAttribute('data-k');if(v)D[k]=v;else delete D[k]});LAST=D;return {v:2,fields:D,images:IM}}
+function fac(){var se=document.querySelector('[data-k=subject]'),fe=document.querySelector('[data-k=faculty]');if(!se||!fe||EDIT)return;var want='',known={};(F.subjects||[]).forEach(function(x){if(x.faculty){known[x.faculty]=1;if(x.name===se.value)want=x.faculty}});if(want&&(!fe.value||(known[fe.value]&&fe.value!==want)))fe.value=want}
+function collect(){fac();D={};for(var k0 in LAST)D[k0]=LAST[k0];$all('[data-k]').forEach(function(el){var v=val(el),k=el.getAttribute('data-k');if(v)D[k]=v;else delete D[k]});LAST=D;return {v:2,fields:D,images:IM}}
 function say(t){st.textContent=t}
 function store(){if(EDIT)return;var data=collect();marks();title();touch();try{localStorage.setItem(KEY,JSON.stringify(data));say('Saved in this browser '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}
  catch(e){try{localStorage.setItem(KEY,JSON.stringify({v:2,fields:D,images:{}}));say('Text saved in this browser. Charts are too large to keep here: use Save progress file.')}catch(e2){say('This browser is not keeping your answers. Use Save progress file before you close the page.')}}}
@@ -203,10 +206,10 @@ function openSubject(s,keep){clearTimeout(ON.t);ON.subj=s;ON.rev=0;ON.dirty=fals
 function switchSubject(s){if(!ON.member)return;var prev=ON.subj;if(prev&&prev!==s&&ON.dirty&&!ON.busy){var d=collect();d.fields.subject=prev;ON.busy=true;osay('Saving '+prev+' online…');
   run('hscSave',[prev,ON.rev,JSON.stringify(d),true],function(){ON.busy=false;openSubject(s,false)},function(){ON.busy=false;openSubject(s,false)});return}
  openSubject(s,!prev)}
-function touch(){if(!ON.member||!ON.subj||ON.busy)return;ON.dirty=true;osay('Saving online…');clearTimeout(ON.t);ON.t=setTimeout(push,3000)}
+function touch(){if(!ON.member||!ON.subj||ON.busy)return;ON.note='';ON.dirty=true;osay('Saving online…');clearTimeout(ON.t);ON.t=setTimeout(push,3000)}
 function push(force){if(!ON.member||!ON.subj||!ON.dirty)return;if(ON.busy){clearTimeout(ON.t);ON.t=setTimeout(push,1500);return}ON.busy=true;ON.dirty=false;var s=ON.subj,d=collect();d.fields.subject=s;osay('Saving online…');
  run('hscSave',[s,ON.rev,JSON.stringify(d),!!force],function(r){ON.busy=false;if(ON.subj!==s)return;
-  if(r.ok){ON.rev=r.rev;if(!ON.dirty)osay('Saved online at '+String(r.at).split(' at ').pop(),'good')}
+  if(r.ok){ON.rev=r.rev;if(!ON.dirty)osay(ON.note||('Saved online at '+String(r.at).split(' at ').pop()),'good')}
   else if(r.conflict){if(confirm(s+' was changed online by '+r.by+' on '+r.at+' while you were working.\n\nOK: load their copy. Your changes since then are lost.\nCancel: keep yours. It replaces their copy.'))openSubject(s,false);else{ON.rev=r.rev;ON.dirty=true;push(true)}}},
   function(e){ON.busy=false;ON.dirty=true;osay('Not saved online: '+nice(e),'bad')})}
 function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(F.year)+'</h1><p><b>'+esc(f.subject||'')+'</b></p><p class="sm">'+md(F.subtitle)+'</p>';
@@ -225,9 +228,10 @@ function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(
   if(any)o+='<h2>'+esc(s.title)+'</h2>'+b});return o}
 function online(){if(EDIT)return;if(!(window.HSC_GAS&&window.google&&google.script&&google.script.run)){osay('Answers are kept in this browser only');return}
  osay('Checking online saving…');run('hscWho',[],function(w){ON.member=!!w.member;if(!ON.member){osay('Kept in this browser only. Online saving is for staff on the HSC Analysis shared drive.');return}
-  document.getElementById('bsubmit').hidden=false;var el=document.querySelector('[data-k=subject]');openSubject(el?el.value:'',true)},function(e){osay('Online saving is unavailable: '+nice(e),'bad')})}
+  document.getElementById('bsubmit').hidden=false;document.getElementById('bsave').hidden=true;var eb=document.getElementById('endbar');if(eb)eb.hidden=false;document.getElementById('bload').hidden=true;var el=document.querySelector('[data-k=subject]');openSubject(el?el.value:'',true)},function(e){osay('Online saving is unavailable: '+nice(e),'bad')})}
 document.getElementById('bsubmit').onclick=function(){var s=ON.subj;if(!s){alert('Choose a subject first.');return}if(!confirm('Save the final report for '+s+' to the HSC Analysis Google Drive?\n\nThis replaces any report already submitted for '+s+'.'))return;
- store();osay('Submitting the final report…');run('hscSubmit',[s,reportHTML()],function(r){osay('Final report saved to the HSC Analysis drive on '+r.at+'. Use Create PDF for your own copy.','good')},function(e){osay('The final report was not saved: '+nice(e),'bad')})};
+ clearTimeout(timer);store();osay('Submitting the final report…');run('hscSubmit',[s,reportHTML()],function(r){ON.note='Final report saved to the HSC Analysis drive on '+r.at+'. Use Create PDF for your own copy.';osay(ON.note,'good')},function(e){osay('The final report was not saved: '+nice(e),'bad')})};
+app.addEventListener('click',function(e){if(e.target&&e.target.id==='bsubmit2')document.getElementById('bsubmit').click()});
 window.addEventListener('beforeunload',function(e){if(ON.member&&ON.subj&&(ON.dirty||ON.busy)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('hashchange',function(){if(!EDIT)online()});
 online();
@@ -238,7 +242,7 @@ document.getElementById('bpdf').onclick=function(){store();$all('details.optb').
  setTimeout(function(){document.title=t;$all('details.optb').forEach(function(d){d.open=!!d.dataset.was})},400)},60)};
 document.getElementById('bsave').onclick=function(){var b=new Blob([JSON.stringify(collect())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname('json');document.body.appendChild(a);a.click();a.remove();say('Progress file downloaded')};
 var fl=document.getElementById('fload');document.getElementById('bload').onclick=function(){fl.click()};
-fl.onchange=function(){var file=fl.files[0];if(!file)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.fields)throw 0;apply(d);store();say('Progress file loaded')}catch(e){say('That file is not a progress file from this form.')}};r.readAsText(file);fl.value=''};
+fl.onchange=function(){var file=fl.files[0];if(!file)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.fields)throw 0;apply(d);var sj=(document.querySelector('[data-k=subject]')||{}).value||'';if(ON.member&&sj!==ON.subj){localSave();marks();openSubject(sj,true)}else store();say('Progress file loaded')}catch(e){say('That file is not a progress file from this form.')}};r.readAsText(file);fl.value=''};
 document.getElementById('bclear').onclick=function(){if(!confirm('Clear every answer and chart in this form? This cannot be undone. Save a progress file first if you may need them.'))return;LAST={};apply({fields:{},images:{}});try{localStorage.removeItem(KEY)}catch(e){}say('Form cleared');openSubject('',true)};
 })();
 </script></body></html>
