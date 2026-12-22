@@ -58,6 +58,8 @@ details.rep{border:1px solid #c9d3e0;border-left:4px solid #10253F;border-radius
 details.rep>summary{cursor:pointer;padding:9px 12px;font-weight:600;color:#10253F;font-size:14px}
 .reptag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#10253F;color:#fff;border-radius:9px;padding:1px 8px;margin-right:6px;vertical-align:1px}
 .repbody{padding:4px 12px 12px;max-height:78vh;overflow:auto}.repbody img{display:block;width:100%;max-width:1100px;margin:0 auto 10px;border:1px solid #c9d3e0;background:#fff}.repbody p{font-size:13px;color:#5b6675;margin:6px 0}
+.ack{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 14px;border:1.5px solid #10253F;border-radius:6px;background:#f7f9fc;font-weight:600;color:#10253F;cursor:pointer}.ack input{width:18px;height:18px;margin-top:2px;flex:none}.ack.need{border-color:#b3261e;background:#fdf3f2}
+.plab{font-size:13px;color:#3b4654;margin-right:4px}.dash .btn{margin:0 6px 6px 0;display:inline-block}
 </style></head><body>
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
@@ -88,6 +90,8 @@ function block(b,p){var h='',ip=p+'.items';
  else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x)+'</li>'}).join('')+'</ul>'}
  else if(b.t==='core'){h='<p class="inst">'+T(p+'.text',b.text)+'</p>'}
  else if(b.t==='dashlink'){h=EDIT?'<p class="edlab">Link wording ({subject} is replaced by the chosen subject):</p><div class="edrow">'+T(p+'.text',b.text)+'</div><p class="edlab">Shown before a subject is chosen:</p><div class="edrow">'+T(p+'.choose',b.choose)+'</div><p class="edlab">Shown when the subject has no link yet:</p><div class="edrow">'+T(p+'.missing',b.missing)+'</div>':'<p class="dash" data-dash="'+p+'"></p>'}
+ else if(b.t==='papers'){h=EDIT?'<p class="edlab">Buttons for the exam paper, marking guidelines and syllabus. Label:</p><div class="edrow">'+T(p+'.text',b.text)+'</div>':'<p class="dash noprint" data-papers="'+p+'"></p>'}
+ else if(b.t==='ack'){h=EDIT?'<p class="edlab">Tick box (must be ticked before the final report can be submitted):</p><div class="edrow">'+T(p+'.text',b.text)+'</div>':'<label class="ack"><input type="checkbox" data-k="'+esc(b.id)+'"> <span>'+md(b.text)+'</span></label>'}
  else if(b.t==='reportlink'){h=EDIT?'<p class="edlab">Button that opens the full report ({subject} is replaced by the chosen subject):</p><div class="edrow">'+T(p+'.text',b.text)+'</div>':'<p class="dash noprint" data-replink="'+p+'"></p>'}
  else if(b.t==='report'){h=EDIT?'<p class="edlab">Report extract shown here (section “'+esc(b.section)+'”). Label:</p><div class="edrow">'+T(p+'.title',b.title)+'</div>':'<details class="rep noprint" data-rep="'+esc(b.section)+'"><summary><span class="reptag">From your report</span> '+md(b.title)+'</summary><div class="repbody"></div></details>'}
  else if(b.t==='heading'){h='<h3>'+T(p+'.text',b.text)+' <span>'+T(p+'.note',b.note)+'</span></h3>'}
@@ -110,7 +114,7 @@ function render(){var H='';
  if(EDIT)H+='<div class="edhelp"><b>You are editing the questions.</b> Click any blue-outlined text to change it. To move a part of the form, drag it by its <b>⠿ Drag</b> handle and drop it on another part, in any section: a blue line shows where it will land. You can also use its ↑ and ↓ buttons. Use Remove and + Add to change the lists, and Wrap words in **two asterisks** for bold, *one asterisk* for italics, and write [words](https://address) for a link. The subjects in the drop-down and their dashboard links are listed at the bottom. Your edits are kept in this browser only. To make them live for everyone, press <b>Download questions.js</b>, replace the file of that name in the repository folder and push.</div>';
  else{H+='<div class="embed" id="emb" hidden>This form works best in its own tab, where saving and PDF creation are reliable. <a class="btn" id="newtab" target="_blank" rel="noopener">Open in a new tab ↗</a></div>';
   if(draft)H+='<div class="preview"><b>You are previewing your edited questions.</b> Other people still see the published version until the downloaded questions.js replaces the one in the repository. <a class="btn" href="#edit">Keep editing</a></div>'}
- var LAB={reportlink:'Report link',report:'Report extract',dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
+ var LAB={papers:'Exam paper links',ack:'Tick box',reportlink:'Report link',report:'Report extract',dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
  function dz(i,k){return F.sections[i].blocks.length?'':'<div class="dz" data-dz="'+i+'.'+k+'"><span>Empty section: drop a part here</span></div>'}
  F.sections.forEach(function(s,i){var p='sections.'+i;
   if(!EDIT){H+='<div class="sec"><h2>'+T(p+'.title',s.title)+'</h2>'+s.blocks.map(function(b,j){return block(b,p+'.blocks.'+j)}).join('')+'</div>';return}
@@ -125,7 +129,7 @@ function render(){var H='';
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
  if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
-function title(){dash();fac();replink();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
+function title(){dash();fac();replink();papers();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */
 function ref(path){var parts=path.split('.'),o=F;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];return [o,parts[parts.length-1]]}
@@ -231,12 +235,13 @@ function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(
    if(!n)t+='<tr>'+x.head.map(function(){return '<td>&nbsp;</td>'}).join('')+'</tr>';b+=t+'</table>'}
   else if(x.t==='box'&&x.id){any=true;b+='<table><tr><td class="q"><b>'+md(x.label)+'</b> '+md(x.text)+'</td></tr><tr><td>'+a(x.id)+'</td></tr></table>'}
   else if(x.t==='checks'){any=true;b+='<p><b>'+md(x.title)+'</b></p><table>'+x.items.map(function(q){return '<tr><td class="q" width="80%">'+md(q.q)+'</td><td>'+a(q.id)+'</td></tr>'}).join('')+'</table>'}
+  else if(x.t==='ack'){any=true;b+='<p>'+(f[x.id]?'[x] ':'[&nbsp;&nbsp;] ')+'<b>'+md(x.text)+'</b></p>'}
   else if(x.t==='ticks'){any=true;b+='<p><b>'+md(x.text)+'</b></p>'+x.items.map(function(q){return '<p>'+(f[q.id]?'[x] ':'[&nbsp;&nbsp;] ')+md(q.q)+'</p>'}).join('')}});
   if(any)o+='<h2>'+esc(s.title)+'</h2>'+b});return o}
 function online(){if(EDIT)return;if(!(window.HSC_GAS&&window.google&&google.script&&google.script.run)){if(F.signedIn){os.className='';os.innerHTML='Public copy: answers stay in this browser. <a href="'+esc(F.signedIn)+'" target="_blank" rel="noopener"><b>Open the staff sign-in version</b></a> for online saving, dashboards and reports.'}else osay('Answers are kept in this browser only');return}
- osay('Checking online saving…');run('hscWho',[],function(w){ON.checked=true;ON.member=!!w.member;replink();if(!ON.member){osay('Kept in this browser only. Online saving is for staff on the HSC Analysis shared drive.');return}
+ osay('Checking online saving…');run('hscWho',[],function(w){ON.checked=true;ON.member=!!w.member;replink();papers();if(!ON.member){osay('Kept in this browser only. Online saving is for staff on the HSC Analysis shared drive.');return}
   document.getElementById('bsubmit').hidden=false;document.getElementById('bsave').hidden=true;var eb=document.getElementById('endbar');if(eb)eb.hidden=false;document.getElementById('bload').hidden=true;var el=document.querySelector('[data-k=subject]');openSubject(el?el.value:'',true)},function(e){osay('Online saving is unavailable: '+nice(e),'bad')})}
-document.getElementById('bsubmit').onclick=function(){var s=ON.subj;if(!s){alert('Choose a subject first.');return}if(!confirm('Save the final report for '+s+' to the HSC Analysis Google Drive?\n\nThis replaces any report already submitted for '+s+'.'))return;
+document.getElementById('bsubmit').onclick=function(){var s=ON.subj;if(!s){alert('Choose a subject first.');return}if(!ackOK())return;if(!confirm('Save the final report for '+s+' to the HSC Analysis Google Drive?\n\nThis replaces any report already submitted for '+s+'.'))return;
  clearTimeout(timer);store();osay('Submitting the final report…');run('hscSubmit',[s,reportHTML()],function(r){ON.note='Final report saved to the HSC Analysis drive on '+r.at+'. Use Create PDF for your own copy.';osay(ON.note,'good')},function(e){osay('The final report was not saved: '+nice(e),'bad')})};
 app.addEventListener('click',function(e){if(e.target&&e.target.id==='bsubmit2')document.getElementById('bsubmit').click()});
 window.addEventListener('beforeunload',function(e){if(ON.member&&ON.subj&&(ON.dirty||ON.busy)){e.preventDefault();e.returnValue=''}});
@@ -245,6 +250,19 @@ online();
 
 /* ---------- report extracts ---------- */
 var REP={},RL={};
+var PP={};
+function papers(){if(typeof ON==='undefined'||!ON||EDIT)return;var s=cursub(),els=$all('[data-papers]');if(!els.length)return;
+ function fill(f){els.forEach(function(d){var t=f(d);if(d.innerHTML!==t)d.innerHTML=t})}
+ if(!gas()){fill(function(){return '<i>'+pub('open the exam paper and marking guidelines')+'</i>'});return}
+ if(!ON.checked){fill(function(){return ''});return}
+ if(!ON.member){fill(function(){return '<i>The exam paper links are for staff on the HSC Analysis shared drive.</i>'});return}
+ if(!s){fill(function(){return '<i>Choose your subject at the top of the form to open its exam paper and marking guidelines.</i>'});return}
+ if(PP[s]===undefined){PP[s]=1;run('hscPapers',[s],function(r){PP[s]=(r&&r.files)||[];papers()},function(){delete PP[s]})}
+ if(PP[s]===1){fill(function(){return '<i>Finding the exam paper…</i>'});return}
+ if(!PP[s].length){fill(function(){return '<i>No exam paper or marking guidelines were found for '+esc(s)+' on the shared drive.</i>'});return}
+ fill(function(d){var b=getp(d.getAttribute('data-papers'));return '<span class="plab">'+md(b.text||'')+'</span>'+PP[s].map(function(f){return '<a class="btn" href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.label)+' ↗</a>'}).join('')})}
+function ackOK(){var bad=null;$all('label.ack').forEach(function(l){var ok=l.querySelector('input').checked;l.classList.toggle('need',!ok);if(!ok&&!bad)bad=l});
+ if(bad){bad.scrollIntoView({block:'center'});alert('Before you submit, tick the box in Part 6 to confirm:\n\n'+bad.innerText.trim())}return !bad}
 function gas(){return !!(window.HSC_GAS&&window.google&&google.script&&google.script.run)}
 function cursub(){var el=document.querySelector('[data-k=subject]');return el?el.value:''}
 function pub(what){return 'You are using the public copy of this form, which cannot '+what+'.'+(F.signedIn?' <a href="'+esc(F.signedIn)+'" target="_blank" rel="noopener"><b>Open the staff sign-in version</b></a>.':' Open the staff sign-in version.')}

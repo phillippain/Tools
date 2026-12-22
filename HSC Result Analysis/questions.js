@@ -558,6 +558,10 @@ window.HSC_FORM = {
      "text": "Open the {subject} report"
     },
     {
+     "t": "papers",
+     "text": "2026 paper, marking guidelines and syllabus:"
+    },
+    {
      "t": "heading",
      "text": "The headline",
      "note": "(page 1 of the report: the four tiles and the summary)"
@@ -644,6 +648,10 @@ window.HSC_FORM = {
     {
      "t": "core",
      "text": "Choose up to three questions, favouring the largest gaps behind the state and the highest mark value. Read the paper and the marking guidelines for each."
+    },
+    {
+     "t": "papers",
+     "text": "Open the paper and marking guidelines:"
     },
     {
      "t": "table",
@@ -932,6 +940,11 @@ window.HSC_FORM = {
     {
      "t": "text",
      "text": "**What to include:** 1. Highlights, 2. Improvements needed, 3. Faculty goal."
+    },
+    {
+     "t": "ack",
+     "id": "ack6",
+     "text": "We have read and decided on what our subject will contribute to the Faculty presentation."
     }
    ]
   }
