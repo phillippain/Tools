@@ -29,7 +29,7 @@ select{font:inherit;border:0;width:100%;padding:7px 6px;background:#fff}.chk lab
 .embed{background:#fff8e6;border:1px solid #F9A825;border-radius:4px;padding:8px 10px;margin:0 0 14px;font-size:14px}
 @media (max-width:600px){.in,.bar,.band{padding-left:14px;padding-right:14px}th,td.q{font-size:13px}}
 @page{size:A4;margin:11mm 12mm 13mm}
-@media print{body{background:#fff;font-size:9.6pt}.wrap{box-shadow:none;max-width:none}.bar,.noprint,.chart .cb,.embed{display:none!important}
+@media print{.dashnote{display:none}body{background:#fff;font-size:9.6pt}.wrap{box-shadow:none;max-width:none}.bar,.noprint,.chart .cb,.embed{display:none!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.band{padding:9mm 8mm 5mm}.band h1{font-size:20pt}.in{padding:6mm 0 0}h2{font-size:13.5pt;break-after:avoid}h3{font-size:10.6pt;break-after:avoid}h3 span{font-size:9pt}
 th{font-size:9.3pt}tr,.box,.ansb,.chart,.oq+.f{break-inside:avoid}.f:empty:before{content:""}.f{min-height:26px}
 details.optb{break-inside:auto}details.optb>summary{list-style:none}details.optb>summary::-webkit-details-marker{display:none}
@@ -44,8 +44,8 @@ body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.e
 .grip{cursor:grab;user-select:none;font-size:13px;background:#10253F;color:#fff;border-radius:5px;padding:2px 9px}.grip:active{cursor:grabbing}.mv{font-size:12px;padding:1px 8px}.mv:disabled{opacity:.35;cursor:default}
 .dz{height:40px;margin:4px 0;border-radius:5px;display:flex;align-items:center;justify-content:center;border:2px dashed #9db4ee;background:#f7f9ff}.dz span{font-size:13px;color:#1746d1}.dz.over{background:#dbe6ff;border-color:#1746d1}
 .blk{margin:6px 0}.blk.ot{box-shadow:0 -4px 0 0 #1746d1}.blk.ob{box-shadow:0 4px 0 0 #1746d1}
-.inst{font-weight:600;color:#10253F}.meta select.sel{font:inherit;width:100%;border:1px solid #b9c3d0;border-radius:4px;padding:6px 8px;background:#fff}.dash{margin:8px 0}.dashurl{display:block;margin-top:6px;font-size:9pt;word-break:break-all}a{color:#1746d1}
-@media print{.dashurl{display:block;color:#5b6675}.dash .btn{border:0;padding:0;color:#10253F;font-weight:600}.meta select.sel{border:0;border-bottom:1px solid #b9c3d0;border-radius:0;padding:2px 0}}
+.inst{font-weight:600;color:#10253F}.meta select.sel{font:inherit;width:100%;border:1px solid #b9c3d0;border-radius:4px;padding:6px 8px;background:#fff}.dash{margin:8px 0}.dashnote{display:block;margin-top:6px;font-size:9pt;color:#5b6675}.dashurl{display:block;margin-top:6px;font-size:9pt;word-break:break-all}a{color:#1746d1}
+@media print{.dashnote{display:block;margin-top:6px;font-size:9pt;color:#5b6675}.dashurl{display:block;color:#5b6675}.dash .btn{border:0;padding:0;color:#10253F;font-weight:600}.meta select.sel{border:0;border-bottom:1px solid #b9c3d0;border-radius:0;padding:2px 0}}
 .preview{background:#fff8e6;border:1px solid #F9A825;border-radius:4px;padding:8px 10px;margin:0 0 14px;font-size:14px}
 .owner{margin-top:14px;font-size:13px}.owner a{color:#5b6675}
 @media print{.preview,.owner,#ebar{display:none!important}}
@@ -111,7 +111,7 @@ function render(){var H='';
  document.getElementById('bar').hidden=EDIT;document.getElementById('ebar').hidden=!EDIT;title()}
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
- if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||''))d.innerHTML='<a class="btn" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a><a class="dashurl" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+esc(su.link)+'</a>';else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
+ if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')+'<a class="dashurl" href="'+esc(su.link)+'" target="_blank" rel="noopener">'+(go!==su.link?'File in Google Drive: ':'')+esc(su.link)+'</a>'}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
 function title(){dash();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */

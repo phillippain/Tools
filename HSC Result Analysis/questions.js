@@ -4,11 +4,13 @@
 // If you edit by hand: change only the text inside the quotation marks, keep every "id" as it is
 // (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold, *one asterisk* for italics, and [words](https://address) for a link.
 // "subjects" lists the subjects in the drop-down and the link to each subject's dashboard.
+// "dashViewer" is the Google web app that shows a dashboard as a page; leave it empty to link straight to Drive.
 window.HSC_FORM = {
  "title": "HSC results analysis",
  "year": "2026",
  "subtitle": "Dashboard questions, question-by-question analysis and a 2027 goal · Sydney Secondary College Blackwattle Bay",
  "footnote": "Completed with the HSC results analysis form, Sydney Secondary College Blackwattle Bay. Figures from the BWB Subject Analysis report are built from question means and are not NESA figures.",
+ "dashViewer": "https://script.google.com/a/macros/education.nsw.gov.au/s/AKfycbzHjHEbH_adToV9nebami2S55kNBmaZQ-bfBiuKqW4GfhOqzZnx10YWbodi4Yx7lIOx/exec",
  "subjects": [
   {
    "name": "Aboriginal Studies",
