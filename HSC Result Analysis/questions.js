@@ -5,11 +5,13 @@
 // (the id ties a saved answer to its question), and wrap words in **two asterisks** to make them bold, *one asterisk* for italics, and [words](https://address) for a link.
 // "subjects" lists the subjects in the drop-down and the link to each subject's dashboard.
 // "dashViewer" is the Google web app that shows a dashboard as a page; leave it empty to link straight to Drive.
+// "signedIn" is the address of the Google sign-in version of this form; the public copy points staff to it.
 window.HSC_FORM = {
  "title": "HSC results analysis",
  "year": "2026",
  "subtitle": "Dashboard questions, question-by-question analysis and a 2027 goal · Sydney Secondary College Blackwattle Bay",
  "footnote": "Completed with the HSC results analysis form, Sydney Secondary College Blackwattle Bay. Figures from the BWB Subject Analysis report are built from question means and are not NESA figures.",
+ "signedIn": "https://script.google.com/a/macros/education.nsw.gov.au/s/AKfycbw_pgL7t6lKtcHYhMThEPMZloFiw1ug0XKjQDLu-Jw3BepTA6QYW67BA5G7PzathBjpyQ/exec",
  "dashViewer": "https://script.google.com/a/macros/education.nsw.gov.au/s/AKfycbzHjHEbH_adToV9nebami2S55kNBmaZQ-bfBiuKqW4GfhOqzZnx10YWbodi4Yx7lIOx/exec",
  "subjects": [
   {
@@ -550,6 +552,10 @@ window.HSC_FORM = {
      "t": "text",
      "style": "note",
      "text": "Use the subject’s 2026 BWB Subject Analysis report. It shows the school and state mean for every question. It does not show individual students, classes or which options were chosen."
+    },
+    {
+     "t": "reportlink",
+     "text": "Open the {subject} report"
     },
     {
      "t": "heading",

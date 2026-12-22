@@ -57,7 +57,7 @@ body.hideopt details.optb.empty,body.hideopt .chart.empty,body.hideopt .optrow.e
 details.rep{border:1px solid #c9d3e0;border-left:4px solid #10253F;border-radius:6px;background:#f7f9fc;margin:8px 0 12px}
 details.rep>summary{cursor:pointer;padding:9px 12px;font-weight:600;color:#10253F;font-size:14px}
 .reptag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#10253F;color:#fff;border-radius:9px;padding:1px 8px;margin-right:6px;vertical-align:1px}
-.repbody{padding:4px 12px 12px;max-height:78vh;overflow:auto}.repbody img{display:block;width:100%;max-width:900px;margin:0 auto 10px;border:1px solid #c9d3e0;background:#fff}.repbody p{font-size:13px;color:#5b6675;margin:6px 0}
+.repbody{padding:4px 12px 12px;max-height:78vh;overflow:auto}.repbody img{display:block;width:100%;max-width:1100px;margin:0 auto 10px;border:1px solid #c9d3e0;background:#fff}.repbody p{font-size:13px;color:#5b6675;margin:6px 0}
 </style></head><body>
 <div class="wrap">
 <div class="band"><h1><span id="ttl"></span>: <span id="yr"></span></h1><p id="sub"></p></div>
@@ -88,6 +88,7 @@ function block(b,p){var h='',ip=p+'.items';
  else if(b.t==='bullets'){h=EDIT?b.items.map(function(x,i){return '<div class="edrow">'+T(ip+'.'+i,x)+del(ip,i)+'</div>'}).join('')+add(ip,'a point'):'<ul>'+b.items.map(function(x){return '<li>'+md(x)+'</li>'}).join('')+'</ul>'}
  else if(b.t==='core'){h='<p class="inst">'+T(p+'.text',b.text)+'</p>'}
  else if(b.t==='dashlink'){h=EDIT?'<p class="edlab">Link wording ({subject} is replaced by the chosen subject):</p><div class="edrow">'+T(p+'.text',b.text)+'</div><p class="edlab">Shown before a subject is chosen:</p><div class="edrow">'+T(p+'.choose',b.choose)+'</div><p class="edlab">Shown when the subject has no link yet:</p><div class="edrow">'+T(p+'.missing',b.missing)+'</div>':'<p class="dash" data-dash="'+p+'"></p>'}
+ else if(b.t==='reportlink'){h=EDIT?'<p class="edlab">Button that opens the full report ({subject} is replaced by the chosen subject):</p><div class="edrow">'+T(p+'.text',b.text)+'</div>':'<p class="dash noprint" data-replink="'+p+'"></p>'}
  else if(b.t==='report'){h=EDIT?'<p class="edlab">Report extract shown here (section “'+esc(b.section)+'”). Label:</p><div class="edrow">'+T(p+'.title',b.title)+'</div>':'<details class="rep noprint" data-rep="'+esc(b.section)+'"><summary><span class="reptag">From your report</span> '+md(b.title)+'</summary><div class="repbody"></div></details>'}
  else if(b.t==='heading'){h='<h3>'+T(p+'.text',b.text)+' <span>'+T(p+'.note',b.note)+'</span></h3>'}
  else if(b.t==='qa'){h='<table><colgroup><col style="width:44%"><col></colgroup>'+b.items.map(function(x,i){return '<tr'+(x.optional?' class="optrow"':'')+'><td class="q">'+(x.optional?OPT+' ':'')+T(ip+'.'+i+'.q',x.q)+
@@ -109,7 +110,7 @@ function render(){var H='';
  if(EDIT)H+='<div class="edhelp"><b>You are editing the questions.</b> Click any blue-outlined text to change it. To move a part of the form, drag it by its <b>⠿ Drag</b> handle and drop it on another part, in any section: a blue line shows where it will land. You can also use its ↑ and ↓ buttons. Use Remove and + Add to change the lists, and Wrap words in **two asterisks** for bold, *one asterisk* for italics, and write [words](https://address) for a link. The subjects in the drop-down and their dashboard links are listed at the bottom. Your edits are kept in this browser only. To make them live for everyone, press <b>Download questions.js</b>, replace the file of that name in the repository folder and push.</div>';
  else{H+='<div class="embed" id="emb" hidden>This form works best in its own tab, where saving and PDF creation are reliable. <a class="btn" id="newtab" target="_blank" rel="noopener">Open in a new tab ↗</a></div>';
   if(draft)H+='<div class="preview"><b>You are previewing your edited questions.</b> Other people still see the published version until the downloaded questions.js replaces the one in the repository. <a class="btn" href="#edit">Keep editing</a></div>'}
- var LAB={report:'Report extract',dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
+ var LAB={reportlink:'Report link',report:'Report extract',dashlink:'Dashboard link',meta:'Details boxes',text:'Paragraph',bullets:'Bullet list',core:'Instruction',heading:'Sub-heading',qa:'Questions',optional:'Optional questions',chart:'Chart slot',table:'Table',box:'Highlighted box',checks:'Yes / No checks',ticks:'Tick list'};
  function dz(i,k){return F.sections[i].blocks.length?'':'<div class="dz" data-dz="'+i+'.'+k+'"><span>Empty section: drop a part here</span></div>'}
  F.sections.forEach(function(s,i){var p='sections.'+i;
   if(!EDIT){H+='<div class="sec"><h2>'+T(p+'.title',s.title)+'</h2>'+s.blocks.map(function(b,j){return block(b,p+'.blocks.'+j)}).join('')+'</div>';return}
@@ -124,7 +125,7 @@ function render(){var H='';
 function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function dash(){var el=document.querySelector('[data-k=subject]'),s=el?el.value:'',su=(F.subjects||[]).filter(function(x){return x.name===s})[0];$all('[data-dash]').forEach(function(d){var b=getp(d.getAttribute('data-dash'));
  if(!s)d.innerHTML='<i>'+md(b.choose)+'</i>';else if(su&&/^https?:\/\//.test(su.link||'')){var fid=(su.link.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1],go=(F.dashViewer&&fid)?F.dashViewer+'?id='+fid:su.link;d.innerHTML='<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener">'+md(b.text.replace('{subject}',s))+' ↗</a>'+(go!==su.link?'<span class="dashnote">Opens as a page for staff with access to the shared drive. The first time, Google asks you to allow it. </span>':'')}else d.innerHTML='<i>'+md(b.missing.replace('{subject}',s))+'</i>'})}
-function title(){dash();fac();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
+function title(){dash();fac();replink();var el=document.querySelector('[data-k=subject]'),s=el?(el.value||'').trim():'';document.getElementById('ttl').textContent=s||F.title;document.title=(s?s+' ':'')+F.title+' '+F.year}
 
 /* ---------- editing ---------- */
 function ref(path){var parts=path.split('.'),o=F;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];return [o,parts[parts.length-1]]}
@@ -232,8 +233,8 @@ function reportHTML(){var d=collect(),f=d.fields,o='<h1>'+esc(F.title)+': '+esc(
   else if(x.t==='checks'){any=true;b+='<p><b>'+md(x.title)+'</b></p><table>'+x.items.map(function(q){return '<tr><td class="q" width="80%">'+md(q.q)+'</td><td>'+a(q.id)+'</td></tr>'}).join('')+'</table>'}
   else if(x.t==='ticks'){any=true;b+='<p><b>'+md(x.text)+'</b></p>'+x.items.map(function(q){return '<p>'+(f[q.id]?'[x] ':'[&nbsp;&nbsp;] ')+md(q.q)+'</p>'}).join('')}});
   if(any)o+='<h2>'+esc(s.title)+'</h2>'+b});return o}
-function online(){if(EDIT)return;if(!(window.HSC_GAS&&window.google&&google.script&&google.script.run)){osay('Answers are kept in this browser only');return}
- osay('Checking online saving…');run('hscWho',[],function(w){ON.member=!!w.member;if(!ON.member){osay('Kept in this browser only. Online saving is for staff on the HSC Analysis shared drive.');return}
+function online(){if(EDIT)return;if(!(window.HSC_GAS&&window.google&&google.script&&google.script.run)){if(F.signedIn){os.className='';os.innerHTML='Public copy: answers stay in this browser. <a href="'+esc(F.signedIn)+'" target="_blank" rel="noopener"><b>Open the staff sign-in version</b></a> for online saving, dashboards and reports.'}else osay('Answers are kept in this browser only');return}
+ osay('Checking online saving…');run('hscWho',[],function(w){ON.checked=true;ON.member=!!w.member;replink();if(!ON.member){osay('Kept in this browser only. Online saving is for staff on the HSC Analysis shared drive.');return}
   document.getElementById('bsubmit').hidden=false;document.getElementById('bsave').hidden=true;var eb=document.getElementById('endbar');if(eb)eb.hidden=false;document.getElementById('bload').hidden=true;var el=document.querySelector('[data-k=subject]');openSubject(el?el.value:'',true)},function(e){osay('Online saving is unavailable: '+nice(e),'bad')})}
 document.getElementById('bsubmit').onclick=function(){var s=ON.subj;if(!s){alert('Choose a subject first.');return}if(!confirm('Save the final report for '+s+' to the HSC Analysis Google Drive?\n\nThis replaces any report already submitted for '+s+'.'))return;
  clearTimeout(timer);store();osay('Submitting the final report…');run('hscSubmit',[s,reportHTML()],function(r){ON.note='Final report saved to the HSC Analysis drive on '+r.at+'. Use Create PDF for your own copy.';osay(ON.note,'good')},function(e){osay('The final report was not saved: '+nice(e),'bad')})};
@@ -243,18 +244,36 @@ window.addEventListener('hashchange',function(){if(!EDIT)online()});
 online();
 
 /* ---------- report extracts ---------- */
-var REP={};
-function repLoad(d){var sec=d.getAttribute('data-rep'),body=d.querySelector('.repbody'),el=document.querySelector('[data-k=subject]'),s=el?el.value:'';
+var REP={},RL={};
+function gas(){return !!(window.HSC_GAS&&window.google&&google.script&&google.script.run)}
+function cursub(){var el=document.querySelector('[data-k=subject]');return el?el.value:''}
+function pub(what){return 'You are using the public copy of this form, which cannot '+what+'.'+(F.signedIn?' <a href="'+esc(F.signedIn)+'" target="_blank" rel="noopener"><b>Open the staff sign-in version</b></a>.':' Open the staff sign-in version.')}
+function replink(){if(typeof ON==='undefined'||!ON||EDIT)return;var s=cursub(),t;
+ if(!gas())t='<i>'+pub('open your report')+'</i>';
+ else if(!ON.checked)t='';
+ else if(!ON.member)t='<i>The report link is for staff on the HSC Analysis shared drive.</i>';
+ else if(!s)t='<i>Choose your subject at the top of the form to open its report.</i>';
+ else if(RL[s]===undefined){RL[s]=1;t='<i>Finding the report…</i>';run('hscReportLink',[s],function(r){RL[s]=(r&&r.url)||'';replink();$all('details.rep[open]').forEach(function(d){d.removeAttribute('data-got');repLoad(d)})},function(){delete RL[s]})}
+ else if(RL[s]===1)t='<i>Finding the report…</i>';
+ else if(!RL[s])t='<i>There is no BWB Subject Analysis report for '+esc(s)+' on the shared drive.</i>';
+ else t='<a class="btn" href="'+esc(RL[s])+'" target="_blank" rel="noopener">'+md((getp(document.querySelector('[data-replink]').getAttribute('data-replink')).text||'Open the {subject} report').replace('{subject}',s))+' ↗</a><span class="dashnote">Opens the full report in a new tab, for staff with access to the shared drive.</span>';
+ $all('[data-replink]').forEach(function(d){if(d.innerHTML!==t)d.innerHTML=t})}
+function repLoad(d){var sec=d.getAttribute('data-rep'),body=d.querySelector('.repbody'),s=cursub();
  function msg(t){body.innerHTML='<p>'+t+'</p>'}
- if(!(window.HSC_GAS&&window.google&&google.script&&google.script.run)){msg('Report extracts appear in the signed-in version of this form. Open your subject’s BWB Subject Analysis report alongside.');return}
+ if(!gas()){msg(pub('show report extracts'));return}
  if(!ON.member){msg('Report extracts are for staff on the HSC Analysis shared drive. Open your subject’s BWB Subject Analysis report alongside.');return}
  if(!s){msg('Choose your subject at the top of the form to see this part of its report.');return}
  var key=s+'|'+sec;if(d.getAttribute('data-got')===key)return;d.setAttribute('data-got',key);
- function show(r){if(!r.pages||!r.pages.length){msg(r.none==='setup'?'Report extracts have not been set up yet. Open your subject’s BWB Subject Analysis report alongside.':r.none==='subject'?'There is no BWB Subject Analysis report for '+esc(s)+'.':'The '+esc(s)+' report has no separate page for this part. Check the other extracts.');return}
-  body.innerHTML=r.pages.map(function(p){return '<img src="'+p.data+'" alt="Page '+p.n+' of the '+esc(s)+' BWB Subject Analysis report">'}).join('')+'<p>Page'+(r.pages.length>1?'s ':' ')+r.pages.map(function(p){return p.n}).join(', ')+' of the '+esc(s)+' report. These pages are not included in the PDF.</p>'}
- if(REP[key]){show(REP[key]);return}
+ var link=(typeof RL[s]==='string'&&RL[s])?'<p><a href="'+esc(RL[s])+'" target="_blank" rel="noopener"><b>Open the full '+esc(s)+' report in a new tab ↗</b></a></p>':'';
+ function live(){return d.getAttribute('data-got')===key}
+ function draw(c){body.innerHTML=link+c.pages.map(function(p){return '<img src="'+p.data+'" alt="Page '+p.n+' of the '+esc(s)+' BWB Subject Analysis report">'}).join('')+'<p>'+(c.pages.length<c.total?'Loading page '+(c.pages.length+1)+' of '+c.total+'…':'Page'+(c.total>1?'s ':' ')+c.pages.map(function(p){return p.n}).join(', ')+' of the '+esc(s)+' report. These pages are not included in the PDF.')+'</p>'}
+ function next(c){if(!live())return;draw(c);if(c.pages.length>=c.total)return;
+  run('hscReport',[s,sec,c.pages.length],function(r){if(r.pages&&r.pages.length){c.pages.push(r.pages[0]);next(c)}else{c.total=c.pages.length;draw(c)}},function(){c.total=c.pages.length;if(live())draw(c)})}
+ if(REP[key]){next(REP[key]);return}
  msg('Loading this part of the report…');
- run('hscReport',[s,sec],function(r){if(r.pages&&r.pages.length)REP[key]=r;else d.removeAttribute('data-got');show(r)},function(e){d.removeAttribute('data-got');msg('The report could not be loaded: '+nice(e))})}
+ run('hscReport',[s,sec,0],function(r){if(!live())return;
+  if(!r.pages||!r.pages.length){d.removeAttribute('data-got');msg(link+(r.none==='setup'?'Report extracts have not been set up yet. Open your subject’s BWB Subject Analysis report alongside.':r.none==='subject'?'There is no BWB Subject Analysis report for '+esc(s)+'.':'The '+esc(s)+' report has no separate page for this part. Check the other extracts.'));return}
+  REP[key]={pages:[r.pages[0]],total:r.total||1};next(REP[key])},function(e){d.removeAttribute('data-got');msg('The report could not be loaded: '+nice(e))})}
 app.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d.matches('details.rep')&&d.open)repLoad(d)},true);
 function repReset(){$all('details.rep').forEach(function(d){d.removeAttribute('data-got');if(d.open)repLoad(d);else d.querySelector('.repbody').innerHTML=''})}
 var ho=document.getElementById('hideopt');function hop(){document.body.classList.toggle('hideopt',ho.checked)}ho.onchange=hop;hop();
